@@ -1,11 +1,6 @@
 import { isDemoWorkspacePath, setDemoPassportLinks } from "./demoWorkspace";
 import { editorRequest, visitorRequest } from "./portfolioDemo";
-
-const apiBaseUrl = (
-  import.meta.env.VITE_API_URL ?? ""
-)
-  .trim()
-  .replace(/\/+$/, "");
+import { apiBaseUrl } from "./apiBase";
 
 let adminToken = "";
 let editingPortfolio = false;

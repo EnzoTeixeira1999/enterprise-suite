@@ -1,0 +1,227 @@
+.ops.ops--shipping, .ops.shipping-public {
+  --ship-accent: #fe4c76;
+  --ship-line: #47333f;
+  --ship-panel: #151217;
+  --ops-bg: #0e0d10;
+  background: var(--ops-bg);
+}
+
+.ops--shipping .ops-main { padding-top: 0; }
+.shipping-catalog[hidden], .shipping-filter[hidden] { display: none; }
+.shipping-catalog, .shipping-passport { min-width: 0; }
+.shipping-catalog .party-icon, .shipping-public .party-icon {
+  width: 1.15rem; height: 1.15rem; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.shipping-top {
+  min-height: clamp(110px, 7.4vw, 142px); position: relative; isolation: isolate;
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+  gap: .7rem 1rem; padding: 14px 6px 12px;
+}
+.shipping-top::before, .shipping-top::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 -16px -52px auto; width: min(62%, 920px); pointer-events: none;
+  background: url("./assets/hero-porto.png") center top / 100% auto no-repeat;
+}
+.shipping-top::before {
+  mask-image: linear-gradient(90deg, transparent 1%, black 11%, black 19%, transparent 25%),
+    linear-gradient(180deg, black 50%, transparent 94%);
+  mask-composite: intersect;
+}
+.shipping-top::after {
+  mask-image: linear-gradient(180deg, transparent 50%, black 55%, black 69%, transparent 96%),
+    linear-gradient(90deg, transparent 8%, black 33%, black 82%, transparent 100%);
+  mask-composite: intersect;
+}
+.shipping-top .shipping-title { position: relative; }
+.shipping-title h1::after {
+  content: ""; display: inline-block; vertical-align: middle; width: clamp(28px, 13vw, 240px); height: 2px; margin-left: .55rem;
+  background: linear-gradient(90deg, #7b2547, #f44772, transparent); filter: drop-shadow(0 0 4px #e12555);
+}
+.shipping-title > p:first-child {
+  display: flex; align-items: center; gap: .65rem; margin: 0 0 .4rem;
+  color: #f5e9ee; font-size: .82rem; letter-spacing: .21em; text-transform: uppercase;
+}
+.shipping-title > p:first-child::before { content: ""; width: 3.4rem; height: 2px; background: #f36186; box-shadow: 0 0 10px 2px #ee2c56a0; }
+.ops .shipping-title h1 { font-size: clamp(2rem, 2.48vw, 3rem); line-height: 1.02; letter-spacing: -.04em; }
+.shipping-title > p:last-child { margin-top: .25rem; font-size: clamp(.84rem, .97vw, 1.1rem); color: #e4dce0; }
+.shipping-toolbar, .shipping-passport-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+.shipping-toolbar { justify-content: end; }
+.shipping-toolbar button, .shipping-passport-actions button, .shipping-list .shipping-create, .shipping-search button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  background: linear-gradient(150deg, #222025, #17151a); border-color: var(--ship-line);
+}
+.shipping-toolbar button { min-height: 47px; }
+.shipping-toolbar .shipping-primary { background: linear-gradient(150deg, #b1103d, #7d102f); border-color: #b13956; box-shadow: inset 0 0 9px #ee366641; }
+.shipping-toolbar button:hover, .shipping-passport-actions button:hover { border-color: var(--ship-accent); }
+.shipping-toolbar .shipping-primary:hover { background: #a4143d; }
+
+.shipping-guide {
+  position: relative; display: grid; grid-template-columns: minmax(235px, 29%) 1fr; align-items: center;
+  margin: 0 13.5% 22px 6px; min-height: clamp(75px, 4.8vw, 92px); padding: 9px clamp(13px, 1.45vw, 28px);
+  color: #f7f3f5; border: 1px solid #6b3647; border-radius: 15px;
+  background: radial-gradient(ellipse at 0 50%, #591424 0%, #201318 16%, transparent 40%), #151215ed;
+  box-shadow: inset 0 0 13px #df3d5422;
+}
+.shipping-guide > div { display: flex; align-items: center; gap: clamp(.6rem, 1.3vw, 1.5rem); padding-right: .8rem; border-right: 1px solid var(--ship-line); }
+.shipping-guide > div > .party-icon { width: 1.9rem; height: 1.9rem; color: var(--ship-accent); filter: drop-shadow(0 0 6px #f93469a0); }
+.shipping-guide h2 { font-size: 1.17rem; }
+.shipping-guide p { font-size: .85rem; line-height: 1.24; max-width: 19rem; }
+.shipping-guide ol, .shipping-provenance ol, .shipping-stops, .shipping-timeline ol { list-style: none; padding: 0; margin: 0; }
+.shipping-guide ol, .shipping-provenance ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.shipping-guide li, .shipping-provenance li { display: grid; text-align: center; justify-items: center; align-content: center; position: relative; min-width: 0; font-size: .83rem; line-height: 1.24; }
+.shipping-guide li:not(:first-child)::before { content: "»"; position: absolute; left: -.42rem; top: 25%; color: var(--ship-accent); font-size: 1.48rem; text-shadow: 0 0 .5rem #d12b56; }
+.shipping-guide li .party-icon, .shipping-provenance li .party-icon { color: var(--ship-accent); width: 1.85rem; height: 1.85rem; margin-bottom: .2rem; }
+
+.shipping-columns { display: grid; grid-template-columns: minmax(275px, 27%) minmax(0, 1fr); gap: clamp(10px, .9vw, 18px); align-items: start; }
+.shipping-list, .shipping-passport, .shipping-provenance, .shipping-subpanel { border: 1px solid var(--ship-line); border-radius: 15px; background: var(--ship-panel); }
+.shipping-list { padding: clamp(8px, .6vw, 12px); min-width: 0; background: #121013; }
+.shipping-list > header, .shipping-list > footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.shipping-list h2 { font-size: clamp(.96rem, 1.1vw, 1.28rem); }
+.shipping-list h2 span { font-weight: 450; }
+.shipping-list .shipping-create { padding: .3rem .5rem; min-height: 34px; font-size: .77rem; }
+.shipping-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; margin: .75rem 0; }
+.shipping-search label { position: relative; min-width: 0; display: flex; align-items: center; }
+.shipping-search label > .party-icon { position: absolute; left: .55rem; pointer-events: none; }
+.ops .shipping-search input { padding: .48rem .48rem .48rem 2.03rem; min-width: 0; font-size: .82rem; background: #1c191e; }
+.shipping-search button { padding: .4rem .55rem; font-size: .82rem; }
+.shipping-filter { display: grid; gap: .2rem; margin-bottom: .65rem; font-size: .83rem; }
+.shipping-list-rows { display: grid; gap: .66rem; align-content: start; }
+.shipping-list .shipping-row {
+  width: 100%; min-width: 0; min-height: clamp(97px, 6.45vw, 124px); display: grid;
+  grid-template-columns: clamp(53px, 4.5vw, 87px) minmax(0, 1fr) auto 11px; gap: .65rem; align-items: center; padding: .7rem;
+  border-radius: 13px; background: linear-gradient(143deg, #1b181d, #121113); border-color: #3a3038;
+}
+.shipping-list .shipping-row:hover { border-color: #d75476; }
+.shipping-list .shipping-row[aria-pressed="true"] {
+  background: linear-gradient(140deg, #301820, #1c1217);
+  border-color: #fe6e95; box-shadow: 0 0 14px #e920575a, inset 0 0 12px #e43a4d4a;
+}
+.shipping-row > .party-icon { width: .82rem; }
+.shipping-row .ops-photo { width: 100%; height: auto; aspect-ratio: 1; }
+.shipping-row-info, .shipping-row-meta { display: grid; gap: .34rem; align-self: stretch; align-content: center; min-width: 0; }
+.shipping-row-info > strong { font-size: clamp(.97rem, 1.02vw, 1.2rem); overflow-wrap: anywhere; line-height: 1.12; }
+.shipping-row-info > span { display: flex; align-items: center; gap: .32rem; font-size: .78rem; font-weight: 450; line-height: 1.15; overflow-wrap: anywhere; color: #f3e8ed; }
+.shipping-row-info .party-icon { color: #fa7495; width: .86rem; height: .86rem; }
+.shipping-row-meta { justify-items: end; align-content: space-between; padding-block: .15rem; white-space: nowrap; font-size: .8rem; }
+.shipping-row-meta .ops-status { justify-self: end; }
+.shipping-catalog .ops-status, .shipping-passport .ops-status { white-space: nowrap; padding: .22rem .5rem; font-size: .73rem; }
+.shipping-list > footer { margin-top: .85rem; font-size: .85rem; color: #d9cbd2; }
+.shipping-list > footer nav { display: flex; align-items: center; gap: .45rem; }
+.shipping-list > footer button { min-height: 33px; min-width: 33px; text-align: center; padding: .2rem; }
+.shipping-empty { padding: .7rem; font-size: .87rem; }
+
+.shipping-passport {
+  background: #130f14; border-color: #8b3b52; overflow: clip;
+  box-shadow: 0 0 22px #bc254744, inset 0 0 20px #a1243c29;
+}
+.shipping-passport-heading {
+  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; padding: .62rem clamp(.65rem, 1vw, 1.2rem);
+  border-bottom: 1px solid #773347; background: radial-gradient(ellipse at 100% 0, #451a2a, transparent 45%), linear-gradient(115deg, #29131d, #161317 60%);
+}
+.shipping-passport-icon { display: grid; place-items: center; width: 3.25rem; height: 2.8rem; border: 1px solid #8e2947; border-radius: 10px; color: #ffe5ec; background: #861536; }
+.shipping-passport-icon .party-icon { width: 1.85rem; height: 1.85rem; }
+.shipping-passport-heading h2 { font-size: clamp(1.18rem, 1.4vw, 1.62rem); }
+.shipping-passport-heading p { font-size: .88rem; line-height: 1.25; }
+.shipping-passport-actions { margin-left: auto; }
+.shipping-passport-actions button { min-height: 37px; padding: .38rem .62rem; font-size: .78rem; }
+.shipping-share { display: flex; align-items: end; gap: .65rem; margin: .7rem .9rem 0; }
+.shipping-share label { display: grid; gap: .25rem; flex: 1; min-width: 0; font-size: .84rem; }
+.shipping-passport-body { padding: clamp(.6rem, .86vw, 1.03rem); display: grid; gap: clamp(.55rem, .7vw, .85rem); }
+.shipping-profile { display: grid; grid-template-columns: minmax(115px, 26%) minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(.65rem, 1.1vw, 1.32rem); align-items: stretch; }
+.shipping-profile .shipping-profile-photo {
+  width: 100%; height: auto; min-height: clamp(155px, 10.4vw, 200px); position: relative;
+  border: 1px solid #64545e; border-radius: 14px; font-size: 2.15rem;
+  background: radial-gradient(ellipse at 20% 0%, #69314c, transparent 52%), linear-gradient(145deg, #29272d, #18141c);
+}
+.shipping-profile-photo > img:not(.tracepass-mark) { position: absolute; inset: 0; }
+.shipping-code { display: flex; gap: .55rem; align-items: center; flex-wrap: wrap; justify-content: space-between; border-bottom: 1px solid #342633; padding-bottom: .35rem; }
+.ops .shipping-code h3 { font-size: clamp(1.22rem, 1.65vw, 2rem); overflow-wrap: anywhere; }
+.shipping-code small { font-size: .87rem; }
+.shipping-facts { display: grid; gap: .46rem; margin: .45rem 0 0; align-content: center; }
+.shipping-facts--route { border-left: 1px solid #382c34; padding-left: .7rem; margin: 0; }
+.shipping-facts > div { display: flex; align-items: start; flex-wrap: wrap; gap: .16rem .37rem; font-size: clamp(.75rem, .88vw, 1rem); line-height: 1.24; }
+.shipping-facts .party-icon { color: #fa6c8d; width: 1rem; height: 1rem; }
+.shipping-facts dt { font-weight: 680; color: #fcf5f7; }
+.shipping-facts dd { margin: 0; overflow-wrap: anywhere; color: #e7dce2; }
+.shipping-provenance {
+  min-height: 94px; display: grid; grid-template-columns: minmax(100px, 15%) minmax(0, 1fr);
+  overflow: clip; background: linear-gradient(115deg, #28141d, #161317 36%);
+}
+.shipping-provenance h3 { display: grid; place-content: center; font-size: clamp(.85rem, 1vw, 1.18rem); padding: .7rem; background: linear-gradient(120deg, #6c1c35, #3a1524); }
+.shipping-provenance ol { padding: .45rem .1rem; }
+.shipping-provenance li { padding: 0 .42rem; overflow-wrap: anywhere; }
+.shipping-provenance-arrow { position: absolute; left: -.5rem; top: 30%; color: #fe5d85; font-size: 1.22rem; }
+
+.shipping-tracking { display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(0, 1.05fr) minmax(122px, .48fr); gap: .65rem; align-items: start; }
+.shipping-subpanel { min-width: 0; padding: .62rem; background: linear-gradient(145deg, #1d151c, #141215 55%); border-radius: 12px; }
+.shipping-subpanel h3 { display: flex; align-items: center; gap: .35rem; padding-bottom: .5rem; font-size: clamp(.8rem, .9vw, 1.04rem); }
+.shipping-subpanel h3 .party-icon { color: var(--ship-accent); }
+.shipping-route .ops-map .leaflet-container { height: clamp(165px, 13vw, 250px); background: #211e27; }
+.shipping-route .ops-map .leaflet-control-attribution { background: #18141cdb; color: #ded5de; }
+.shipping-route .ops-map .leaflet-tile-pane { filter: brightness(.68) saturate(.6); }
+.shipping-route .ops-map p { padding: .35rem .5rem; font-size: .69rem; line-height: 1.25; }
+.shipping-stops { display: flex; flex-wrap: wrap; gap: .28rem; margin-top: .38rem; }
+.shipping-stops button { display: flex; align-items: center; gap: .3rem; font-size: .69rem; line-height: 1.15; min-height: 28px; padding: .21rem .36rem; }
+.shipping-stops button span { background: #fc7394; border-radius: 50%; width: .4rem; height: .4rem; flex: none; }
+.shipping-stops button span[data-confirmed="true"] { background: #74dba3; }
+.shipping-progress { display: flex; align-items: center; gap: .42rem; flex-wrap: wrap; font-size: .74rem; padding-top: .45rem; }
+.shipping-progress progress { flex: 1; min-width: 3rem; accent-color: #f02d64; }
+.shipping-timeline { min-height: clamp(195px, 15vw, 280px); }
+.shipping-timeline ol { position: relative; }
+.shipping-timeline ol::before { content: ""; position: absolute; top: .8rem; bottom: .9rem; left: .26rem; width: 1px; background: #48765e; }
+.shipping-timeline li {
+  display: grid; grid-template-columns: .55rem minmax(0, 1fr) auto; gap: .45rem; align-items: center; border-top: 1px solid #332832;
+  min-height: 50px; padding: .4rem 0; font-size: .81rem;
+}
+.shipping-timeline li strong { overflow-wrap: anywhere; }
+.shipping-timeline-marker { position: relative; width: .55rem; height: .55rem; border-radius: 50%; background: #5cdb9a; box-shadow: 0 0 7px #3dc77c85; }
+.shipping-timeline time { text-align: right; color: #dfd1da; font-size: .71rem; max-width: 5.4rem; }
+.shipping-qr {
+  display: grid; justify-items: center; align-content: center; text-align: center; gap: .6rem; min-height: clamp(195px, 15vw, 280px);
+  border-color: #c04a66; background: radial-gradient(ellipse at 50% 80%, #421827, #1a1119 70%);
+  box-shadow: inset 0 0 14px #ca305453, 0 0 11px #cb2a4f2e; font-size: .85rem;
+}
+.shipping-qr p { line-height: 1.25; font-size: .75rem; }
+.shipping-qr > .party-icon { color: var(--ship-accent); width: 1.8rem; height: 1.8rem; }
+.shipping-qr a { display: block; width: min(100%, 150px); }
+.shipping-qr svg:not(.party-icon) { display: block; height: auto; width: 100%; border-radius: 7px; }
+.ops.shipping-public { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1rem; padding: clamp(.65rem, 3vw, 3rem); }
+.shipping-public .shipping-passport { width: min(100%, 1400px); justify-self: center; }
+
+@media (max-width: 1450px) {
+  .shipping-guide { margin-right: 6%; }
+  .shipping-row-meta .ops-status::before { display: none; }
+  .shipping-list .shipping-row { grid-template-columns: clamp(47px, 4.1vw, 60px) minmax(0, 1fr) auto; gap: .4rem; padding-inline: .45rem; }
+  .shipping-row > .party-icon { display: none; }
+  .shipping-list .shipping-row-info > strong { font-size: .97rem; }
+  .shipping-tracking { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(110px, .52fr); gap: .48rem; }
+}
+@media (max-width: 1130px) {
+  .shipping-guide { margin-right: 0; }
+  .shipping-columns { grid-template-columns: minmax(240px, 31%) minmax(0, 1fr); }
+  .shipping-profile { grid-template-columns: minmax(95px, 32%) minmax(0, 1fr); }
+  .shipping-facts--route { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); border-left: 0; border-top: 1px solid #382c34; padding: .5rem 0 0; }
+  .shipping-tracking { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .shipping-qr { grid-column: 1 / -1; min-height: 130px; }
+}
+@media (max-width: 780px) {
+  .shipping-columns { grid-template-columns: minmax(0, 1fr); }
+  .shipping-toolbar { justify-content: start; }
+  .shipping-guide { grid-template-columns: minmax(0, 1fr); gap: .7rem; margin-left: 0; padding-inline: .65rem; }
+  .shipping-guide > div { border-right: 0; border-bottom: 1px solid var(--ship-line); padding-bottom: .55rem; }
+  .shipping-guide li { font-size: .71rem; padding-inline: .24rem; }
+  .shipping-guide li .party-icon { width: 1.25rem; height: 1.25rem; }
+  .shipping-passport-actions { margin-left: 0; }
+  .shipping-row-info > span { font-size: .84rem; }
+}
+@media (max-width: 440px) {
+  .shipping-provenance { grid-template-columns: minmax(0, 1fr); }
+  .shipping-provenance li { font-size: .68rem; }
+  .shipping-tracking { grid-template-columns: minmax(0, 1fr); }
+  .shipping-qr { grid-column: auto; }
+  .shipping-profile .shipping-profile-photo { min-height: 128px; }
+  .shipping-title h1::after { width: 16vw; }
+  .shipping-title > p:first-child { letter-spacing: .13em; }
+  .shipping-title > p:first-child::before { width: 1.6rem; }
+}

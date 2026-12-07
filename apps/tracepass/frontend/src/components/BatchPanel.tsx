@@ -284,10 +284,7 @@ function BatchPanel({
 
       return {
         ...currentForm,
-        supplierId:
-          suppliers.length > 0
-            ? suppliers[0].id
-            : "",
+        supplierId: "",
       };
     });
   }, [suppliers]);
@@ -371,14 +368,6 @@ function BatchPanel({
       return;
     }
 
-    if (!form.supplierId) {
-      setMessageType("error");
-      setMessage(
-        "Selecione o fornecedor de origem.",
-      );
-      return;
-    }
-
     setSubmitting(true);
     setMessage("");
 
@@ -392,7 +381,7 @@ function BatchPanel({
           },
           body: JSON.stringify({
             batchCode: form.batchCode,
-            supplierId: form.supplierId,
+            supplierId: form.supplierId || null,
             manufactureDate:
               form.manufactureDate,
             expirationDate:
@@ -616,7 +605,7 @@ function BatchPanel({
             </label>
 
             <label>
-              Fornecedor de origem
+              Fornecedor de origem (opcional)
 
               <select
                 className="batch-supplier-select"
@@ -627,33 +616,9 @@ function BatchPanel({
                     event.target.value,
                   )
                 }
-                disabled={
-                  loadingSuppliers ||
-                  suppliers.length === 0
-                }
-                required
+                disabled={loadingSuppliers}
               >
-                {loadingSuppliers && (
-                  <option value="">
-                    Carregando fornecedores...
-                  </option>
-                )}
-
-                {!loadingSuppliers &&
-                  suppliers.length === 0 && (
-                    <option value="">
-                      Cadastre um fornecedor
-                    </option>
-                  )}
-
-                {!loadingSuppliers &&
-                  suppliers.length > 0 && (
-                    <option value="">
-                      Selecione o fornecedor
-                    </option>
-                  )}
-
-                {suppliers.map((supplier) => (
+                <option value="">Fabricação própria · sem fornecedor</option>                {suppliers.map((supplier) => (
                   <option
                     value={supplier.id}
                     key={supplier.id}
@@ -729,8 +694,7 @@ function BatchPanel({
               type="submit"
               disabled={
                 submitting ||
-                !selectedProductId ||
-                !form.supplierId
+                !selectedProductId
               }
             >
               {submitting

@@ -1,0 +1,6 @@
+.tracepass-mark {
+  display: block;
+  flex: none;
+  inline-size: var(--tracepass-mark-size, 48px);
+  block-size: auto;
+}

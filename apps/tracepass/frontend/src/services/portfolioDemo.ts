@@ -1,25 +1,33 @@
+import { seedOperations } from "./operationsDemo";
+import { apiBaseUrl as base } from "./apiBase";
 import {
   getWorkspace, requestDemoWorkspace, saveWorkspace, seedDemoWorkspace, type Workspace,
 } from "./demoWorkspace";
 
-const base = (import.meta.env.VITE_API_URL ?? "").trim().replace(/\/+$/, "");
 const endpoint = "/api/portfolio-demo";
 const publicEndpoint = "/api/public/portfolio-demo";
-type Snapshot = { revision: number; workspace: Workspace | null };
+export type Snapshot = { revision: number; workspace: Workspace | null };
 
 let publicSnapshot: Promise<Snapshot> | undefined;
 let editorToken = "";
 let mutations = Promise.resolve();
 
-function readSnapshot(path: string, token?: string): Promise<Snapshot> {
+function readSnapshot(path: string, token?: string, signal = AbortSignal.timeout(22_000)): Promise<Snapshot> {
   return fetch(base + path, {
     headers: token ? { Authorization: "Bearer " + token } : undefined,
     cache: "no-store",
-    signal: AbortSignal.timeout(22_000),
+    signal,
   }).then((response) => {
     if (!response.ok) throw new Error("Não foi possível carregar a demonstração hospedada.");
     return response.json() as Promise<Snapshot>;
   });
+}
+
+export async function readPublishedShipment(id: string, signal: AbortSignal) {
+  const { workspace } = await readSnapshot(publicEndpoint, undefined, AbortSignal.any([signal, AbortSignal.timeout(22_000)]));
+  if (!workspace) return null;
+  const shipment = workspace.shipments?.find((row) => row.id === id);
+  return shipment ? { workspace, shipment } : null;
 }
 
 function readPublic() {
@@ -66,7 +74,8 @@ async function saveSnapshot(snapshot: Snapshot, token: string) {
     return Response.json({ message: "A demonstração mudou em outra sessão. Atualize os dados e tente novamente." }, { status: 409 });
   }
   if (!response.ok) {
-    return Response.json({ message: "Não foi possível salvar a demonstração hospedada." }, { status: response.status });
+    const detail = await response.json().catch(() => null);
+    return Response.json({ message: detail?.message || detail?.detail || "Não foi possível salvar a demonstração hospedada." }, { status: response.status });
   }
   publicSnapshot = undefined;
   return null;
@@ -81,6 +90,9 @@ function enqueue<T>(operation: () => Promise<T>): Promise<T> {
 export async function visitorRequest(path: string, options?: RequestInit, featured = false) {
   if (featured) {
     const snapshot = await readPublic();
+    if (!snapshot.workspace && path !== "/api/public/passports/destaque") {
+      return Response.json({ message: "O catálogo público está temporariamente indisponível." }, { status: 503 });
+    }
     return requestDemoWorkspace(path, options, snapshot.workspace ?? seedDemoWorkspace());
   }
   const mutation = options?.method && options.method !== "GET";
@@ -105,4 +117,23 @@ export async function editorRequest(path: string, options?: RequestInit) {
     return (await saveSnapshot({ ...snapshot, workspace }, token)) ?? result;
   };
   return mutation ? enqueue(operation) : operation();
+}
+
+
+export async function loadOperations(admin: boolean): Promise<Snapshot & { workspace: Workspace }> {
+  try {
+    const snapshot = await readSnapshot(admin ? endpoint : publicEndpoint, admin ? editorToken : undefined);
+    return { ...snapshot, workspace: snapshot.workspace ?? seedOperations() };
+  } catch (error) {
+    if (admin) throw error;
+    return { revision: -1, workspace: seedOperations() };
+  }
+}
+
+export function publishOperations(snapshot: Snapshot) {
+  const token = editorToken;
+  return enqueue(async () => {
+    const error = await saveSnapshot(snapshot, token);
+    if (error) throw new Error((await error.json()).message);
+  });
 }
