@@ -10,11 +10,11 @@ Rastreabilidade de produtos por lote, da fabricação ao recebimento. O painel r
 
 ## Experimente em três passos
 
-1. Abra [a demonstração guiada](https://tracepass-enterprise.vercel.app/laboratorio?guiado=1). Ela começa em uma remessa fictícia que saiu de Florianópolis.
-2. Confirme a passagem por São José. O mapa passa a mostrar dois pontos confirmados e o histórico recebe o evento.
-3. Abra o **Passaporte da sessão** para conferir o mesmo registro ou escolha **Explorar painel** para consultar os demais exemplos.
+1. Clique em **Testar o TracePass** ou abra o [painel público de teste](https://tracepass-enterprise.vercel.app/laboratorio).
+2. Em **Movimentações**, abra um envio para consultar a rota e o histórico. Nos envios em andamento, você pode simular a próxima etapa.
+3. Use o menu lateral para consultar as empresas, os fornecedores, os produtos e os lotes publicados.
 
-A sessão é independente dos passaportes publicados. Recarregar a demonstração restaura os exemplos.
+O teste começa com a base publicada pela administração. As alterações feitas no teste duram até sair ou recarregar a página.
 
 ### Corrija ou arquive um registro
 

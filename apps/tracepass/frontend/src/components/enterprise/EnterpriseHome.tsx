@@ -34,7 +34,7 @@ function HeroCopy({ testHref }: { testHref: string }) {
     <h1 id="enterprise-title">Da origem ao destino,<br /> com rastreabilidade<br /> <span className="ent-underline">total.</span></h1>
     <p className="ent-description">Gestão completa da cadeia logística, com acompanhamento de remessas e confirmação de cada etapa, da fabricação até o recebimento final.</p>
     <a className="ent-primary" href={testHref} aria-describedby="ent-test-caption">Testar o TracePass <Icon name="arrow" /></a>
-    <p className="ent-test-caption" id="ent-test-caption">Confirme a próxima parada de uma remessa de exemplo. Sem login.</p>
+    <p className="ent-test-caption" id="ent-test-caption">Explore os envios de exemplo. Sem login.</p>
     <div className="ent-benefits">
       <div><Icon name="shield" /><span>Rastreabilidade<br /> de ponta a ponta</span></div>
       <div><Icon name="chart" /><span>Visibilidade<br /> das remessas</span></div>

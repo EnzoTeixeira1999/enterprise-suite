@@ -74,8 +74,9 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
         return;
       }
       if (!reset && (next.revision === latest.current || (next.revision < 0 && latest.current !== undefined))) return;
-      if (latest.current === undefined && !visibleShipments(next.workspace).length) {
-        setView(activeRows(next.workspace.companies).length ? "products" : "companies");
+      if (latest.current === undefined) {
+        setError("");
+        if (!visibleShipments(next.workspace).length) setView(activeRows(next.workspace.companies).length ? "products" : "companies");
       }
       latest.current = next.revision;
       setSnapshot(next);

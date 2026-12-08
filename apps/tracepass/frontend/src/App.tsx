@@ -27,7 +27,7 @@ import { apiFetch, setAdminToken, setEditingPortfolio } from "./services/api";
 import { setPortfolioEditor } from "./services/portfolioDemo";
 
 const localPreview = window.location.protocol === "file:";
-const testHref = localPreview ? "#demonstracao" : demoWorkspacePath + "?guiado=1";
+const testHref = localPreview ? "#demonstracao" : demoWorkspacePath;
 
 const demoGuide = [
   { title: "Abra um lote", description: "Vá a Lotes para usar a remessa fictícia que já vem cadastrada. Também é possível cadastrar seu próprio produto, fornecedor e lote." },
@@ -116,7 +116,8 @@ if (localPreview) window.addEventListener("hashchange", () => window.location.re
 
 function App() {
   const isWorkshop = localPreview ? ["#teste", "#demonstracao"].includes(window.location.hash) : window.location.pathname.replace(/\/$/, "") === demoWorkspacePath;
-  const guided = localPreview ? window.location.hash === "#demonstracao" : new URLSearchParams(window.location.search).get("guiado") === "1";
+  const guided = localPreview ? window.location.hash === "#demonstracao"
+    : import.meta.env.DEV && new URLSearchParams(window.location.search).get("guiado") === "1";
   const [view, setView] = useState<View>(isWorkshop ? "dashboard" : "landing");
   const [showAudit, setShowAudit] = useState(false);
   const [portfolioMode, setPortfolioMode] = useState(false);

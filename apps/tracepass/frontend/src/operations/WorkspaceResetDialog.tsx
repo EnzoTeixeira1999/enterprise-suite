@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Workspace } from "../services/demoWorkspace";
+import { emptyWorkspace, type Workspace } from "../services/demoWorkspace";
 
 const format = "tracepass-portfolio-backup-v1";
 const requiredCollections = ["companies", "suppliers", "products", "batches", "movements", "incidents"] as const;
@@ -67,8 +67,7 @@ export default function WorkspaceResetDialog({ workspace, revision, busy, saveEr
 
   function replace() {
     if (!canProceed || busy || !backup) return;
-    const empty: Workspace = { companies: [], suppliers: [], products: [], batches: [], movements: [], incidents: [], shipments: [], audit: [] };
-    void onReplace(action === "reset" ? empty : backup.workspace, action);
+    void onReplace(action === "reset" ? emptyWorkspace() : backup.workspace, action);
   }
 
   function switchAction(next: "reset" | "restore") {

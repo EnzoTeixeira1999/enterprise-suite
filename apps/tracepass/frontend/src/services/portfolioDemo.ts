@@ -1,7 +1,7 @@
 import { seedOperations } from "./operationsDemo";
 import { apiBaseUrl as base } from "./apiBase";
 import {
-  getWorkspace, requestDemoWorkspace, saveWorkspace, seedDemoWorkspace, type Workspace,
+  emptyWorkspace, getWorkspace, requestDemoWorkspace, saveWorkspace, seedDemoWorkspace, type Workspace,
 } from "./demoWorkspace";
 
 const endpoint = "/api/portfolio-demo";
@@ -121,13 +121,11 @@ export async function editorRequest(path: string, options?: RequestInit) {
 
 
 export async function loadOperations(admin: boolean): Promise<Snapshot & { workspace: Workspace }> {
-  try {
-    const snapshot = await readSnapshot(admin ? endpoint : publicEndpoint, admin ? editorToken : undefined);
-    return { ...snapshot, workspace: snapshot.workspace ?? seedOperations() };
-  } catch (error) {
-    if (admin) throw error;
+  if (!admin && window.location.protocol === "file:") {
     return { revision: -1, workspace: seedOperations() };
   }
+  const snapshot = await readSnapshot(admin ? endpoint : publicEndpoint, admin ? editorToken : undefined);
+  return { ...snapshot, workspace: snapshot.workspace ?? emptyWorkspace() };
 }
 
 export function publishOperations(snapshot: Snapshot) {

@@ -22,6 +22,10 @@ export type Workspace = {
   shipments?: Shipment[];
 };
 
+export function emptyWorkspace(): Workspace {
+  return { companies: [], suppliers: [], products: [], batches: [], movements: [], incidents: [], shipments: [], audit: [] };
+}
+
 const statusAfterMovement: Record<string, string> = {
   PRODUCTION: "REGISTERED", STORAGE: "IN_STORAGE", DISPATCH: "IN_TRANSIT",
   IN_TRANSIT: "IN_TRANSIT", RECEIPT: "IN_STORAGE", BLOCK: "BLOCKED",
