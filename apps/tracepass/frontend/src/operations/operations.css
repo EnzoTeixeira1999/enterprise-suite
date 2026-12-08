@@ -26,6 +26,17 @@
 .ops button.ops-danger { color: #ffabbf; border-color: #a34b63; background: #3d1725; }
 .ops button.ops-danger:hover { background: #561e32; border-color: #ff829f; }
 .ops-archive-confirm { flex-basis: 100%; display: grid; gap: .5rem; }
+.ops-reset-dialog {
+  width: min(530px, calc(100% - 2rem));
+  padding: 1.25rem;
+  color: var(--ops-text);
+  background: var(--ops-panel);
+  border: 1px solid var(--ops-line);
+  border-radius: 14px;
+}
+.ops-reset-dialog[open] { display: grid; gap: .85rem; }
+.ops-reset-dialog::backdrop { background: #09070bcc; }
+.ops-reset-dialog label { display: grid; gap: .3rem; }
 .ops :is(button,a,input,textarea,select,summary):focus-visible { outline: 2px solid #ff9bbc; outline-offset: 3px; }
 .ops input, .ops select, .ops textarea { width: 100%; padding: .65rem .8rem; min-height: 42px; }
 .ops textarea { min-height: 96px; resize: vertical; }

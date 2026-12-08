@@ -14,6 +14,7 @@ import type { Profile } from "./Catalog";
 import CatalogForm, { type CatalogContext, type CatalogResult, type Collection } from "./CatalogForm";
 import ProductDetails from "./ProductDetails";
 import ShipmentForm from "./ShipmentForm";
+import WorkspaceResetDialog from "./WorkspaceResetDialog";
 import "./operations.css";
 
 type View = "companies" | "products" | "shipments" | "hub";
@@ -48,6 +49,7 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [showReset, setShowReset] = useState(false);
   const [newPublication, setNewPublication] = useState(false);
   const localEdits = useRef(false);
   const pending = useRef(false);
@@ -148,13 +150,13 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
     setProfile({ collection, id: result.id });
   }
 
-  async function save(apply: (draft: Workspace) => void | Promise<void>) {
+  async function save(apply: (draft: Workspace) => void | Workspace | Promise<void | Workspace>) {
     if (!snapshot || pending.current) return false;
     pending.current = true;
     setSaving(true); setError(""); setNotice("");
     try {
-      const draft = structuredClone(snapshot.workspace);
-      await apply(draft);
+      const original = structuredClone(snapshot.workspace);
+      const draft = (await apply(original)) ?? original;
       const revision = snapshot.revision;
       if (admin) await publishOperations({ revision, workspace: draft });
       else localEdits.current = true;
@@ -222,10 +224,20 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
         {nav.map((item) => <button type="button" key={item.view} aria-current={view === item.view ? "page" : undefined} onClick={() => navigate(item.view)}>{catalogPage && <PartyIcon name={partyIcons[item.view]} />}{item.name}</button>)}
       </nav>
       <div className="ops-sidebar-foot">
+        {admin && <button type="button" disabled={!workspace || saving} onClick={() => { setError(""); setShowReset(true); }}>Gerenciar base publicada</button>}
         {onClassic && <button type="button" onClick={onClassic}>Ocorrências e auditoria</button>}
         <button type="button" onClick={onExit}>{catalogPage && <PartyIcon name="exit" />}Sair para o início</button>
       </div>
     </aside>
+    {admin && showReset && snapshot && <WorkspaceResetDialog
+      workspace={snapshot.workspace} revision={snapshot.revision} busy={saving} saveError={error} onClose={() => setShowReset(false)}
+      onReplace={async (replacement, action) => {
+        if (!await save(() => replacement)) return false;
+        setShowReset(false);
+        navigate("companies");
+        setNotice(action === "reset" ? "Base publicada zerada." : "Base publicada restaurada.");
+        return true;
+      }} />}
     <div className="ops-main">
       {!catalogPage && <div className="ops-topline">
         <span>{admin ? "O que você salvar fica disponível na demonstração pública." : "Alterações de teste duram até você sair ou recarregar."}</span>
