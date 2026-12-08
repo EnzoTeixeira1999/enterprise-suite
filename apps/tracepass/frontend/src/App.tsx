@@ -1,8 +1,13 @@
+import TracePassMark from "./components/TracePassMark";
+import EnterpriseHome from "./components/enterprise/EnterpriseHome";
+import Operations from "./operations/Operations";
+import { PublicShippingPassport } from "./operations/shipping/ShippingPassport";
 import RecordActions from "./components/RecordActions";
 import RecordAudit from "./components/RecordAudit";
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
   type FormEvent,
 } from "react";
@@ -13,7 +18,6 @@ import { demoPath } from "./demoPassport";
 import ProductPanel from "./components/ProductPanel";
 import PassportPicker from "./components/PassportPicker";
 import BatchOverview, { type BatchSelection } from "./components/BatchOverview";
-import routeConcept from "./assets/tracepass-route-illustration.webp";
 import BatchPanel from "./components/BatchPanel";
 import MovementTimeline from "./components/MovementTimeline";
 import PublicPassport from "./components/PublicPassport";
@@ -22,11 +26,8 @@ import IncidentPanel from "./components/IncidentPanel";
 import { apiFetch, setAdminToken, setEditingPortfolio } from "./services/api";
 import { setPortfolioEditor } from "./services/portfolioDemo";
 
-const previewStops = [
-  { title: "Origem", description: "Registro da saída" },
-  { title: "Transferência", description: "Passagem pelo centro logístico" },
-  { title: "Chegada", description: "Recebimento no destino" },
-];
+const localPreview = window.location.protocol === "file:";
+const testHref = localPreview ? "#demonstracao" : demoWorkspacePath + "?guiado=1";
 
 const demoGuide = [
   { title: "Abra um lote", description: "Vá a Lotes para usar a remessa fictícia que já vem cadastrada. Também é possível cadastrar seu próprio produto, fornecedor e lote." },
@@ -111,11 +112,15 @@ function getPassportIdFromPath() {
   return match?.[1] ?? null;
 }
 
+if (localPreview) window.addEventListener("hashchange", () => window.location.reload());
+
 function App() {
-  const isWorkshop = window.location.pathname.replace(/\/$/, "") === demoWorkspacePath;
+  const isWorkshop = localPreview ? ["#teste", "#demonstracao"].includes(window.location.hash) : window.location.pathname.replace(/\/$/, "") === demoWorkspacePath;
+  const guided = localPreview ? window.location.hash === "#demonstracao" : new URLSearchParams(window.location.search).get("guiado") === "1";
   const [view, setView] = useState<View>(isWorkshop ? "dashboard" : "landing");
   const [showAudit, setShowAudit] = useState(false);
   const [portfolioMode, setPortfolioMode] = useState(false);
+  const [manageSimulation, setManageSimulation] = useState(false);
   const [area, setArea] = useState<Area>(isWorkshop ? "Empresas" : "Lotes");
   const [batchRevision, setBatchRevision] = useState(0);
   const [selectedBatch, setSelectedBatch] = useState<BatchSelection>();
@@ -126,7 +131,7 @@ function App() {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
 
-  const [adminAccessOpen, setAdminAccessOpen] = useState(false);
+  const adminDialog = useRef<HTMLDialogElement>(null);
   const [adminError, setAdminError] = useState("");
   const [signingIn, setSigningIn] = useState(false);
 
@@ -153,7 +158,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (isWorkshop) void loadCompanies();
+    if (isWorkshop && new URLSearchParams(window.location.search).has("classico")) void loadCompanies();
   }, [isWorkshop, loadCompanies]);
 
   async function handleAdminAccess(event: FormEvent<HTMLFormElement>) {
@@ -178,8 +183,9 @@ function App() {
       }
       setCompanies(data);
       setPortfolioEditor(token);
+      setManageSimulation(true);
       accessForm.reset();
-      setAdminAccessOpen(false);
+      adminDialog.current?.close();
       setView("dashboard");
     } catch (error) {
       setAdminToken("");
@@ -204,6 +210,7 @@ function App() {
   }
 
   function leaveDashboard() {
+    setManageSimulation(false);
     setEditingPortfolio(false);
     setPortfolioEditor("");
     setPortfolioMode(false);
@@ -308,11 +315,48 @@ function App() {
     return <PublicPassport passportId={passportId} workspace={isDemoWorkspacePath() && !window.location.pathname.startsWith("/laboratorio/publico/")} featured={window.location.pathname.startsWith("/laboratorio/publico/")} />;
   }
 
+  const shippingId = !localPreview && isWorkshop ? new URLSearchParams(window.location.search).get("envio") : null;
+  if (shippingId) return <PublicShippingPassport key={shippingId} id={shippingId} />;
+
+  if (isWorkshop && !new URLSearchParams(window.location.search).has("classico")) {
+    return <Operations admin={false} guided={guided} onExit={() => localPreview ? window.location.assign("#inicio") : window.location.assign("/")} />;
+  }
+  if (manageSimulation) {
+    return <Operations admin onExit={leaveDashboard} onClassic={() => { setManageSimulation(false); switchPortfolioMode(true); }} />;
+  }
+
+  if (view === "landing") {
+    return <EnterpriseHome testHref={testHref} onAdmin={() => {
+      setAdminError("");
+      adminDialog.current?.showModal();
+    }}>
+      <dialog id="admin-access" ref={adminDialog} className="trace-admin-dialog" aria-labelledby="admin-title"
+        onCancel={(event) => { if (signingIn) event.preventDefault(); }}>
+        <h2 id="admin-title">Acesso administrativo</h2>
+        {localPreview ? <div className="trace-admin-form">
+          <p>O painel administrativo conecta à API na versão hospedada. Nesta prévia local, use o ambiente de teste para experimentar os envios.</p>
+          <button className="secondary-button" type="button" onClick={() => adminDialog.current?.close()}>Voltar</button>
+        </div> : <form className="trace-admin-form" onSubmit={handleAdminAccess}>
+          <label htmlFor="admin-token">Chave administrativa</label>
+          <input id="admin-token" name="adminToken" type="password" autoComplete="off" required />
+          {adminError && <p role="alert">{adminError}</p>}
+          <div className="trace-admin-actions">
+            <button className="primary-button" type="submit" disabled={signingIn}>
+              {signingIn ? "Conectando…" : "Entrar"}
+            </button>
+            <button className="secondary-button" type="button" disabled={signingIn}
+              onClick={() => adminDialog.current?.close()}>Voltar</button>
+          </div>
+        </form>}
+      </dialog>
+    </EnterpriseHome>;
+  }
+
   return (
-    <main className={`app ${view === "dashboard" ? "app--dashboard" : ""}`}>
+    <main className="app app--dashboard">
       <header className="header">
         <div className="brand">
-          <span className="brand__symbol" aria-hidden="true">TP</span>
+          <TracePassMark />
 
           <div>
             <strong className="brand__name">TracePass</strong>
@@ -323,7 +367,7 @@ function App() {
           {view === "dashboard" && !showAudit && <button className="secondary-button" type="button"
             onClick={() => setShowAudit(true)}>Histórico de alterações</button>}
           {view === "dashboard" && !isWorkshop && <button className="secondary-button" type="button"
-            disabled={loadingCompanies} onClick={() => switchPortfolioMode(!portfolioMode)}>
+            disabled={loadingCompanies} onClick={() => { if (portfolioMode) switchPortfolioMode(false); else setManageSimulation(true); }}>
             {portfolioMode ? "Voltar à base administrativa" : "Demonstração do portfólio"}
           </button>}
           {isWorkshop ? <a className="secondary-button" href="/">Voltar ao TracePass</a> : view === "dashboard" && (
@@ -336,77 +380,9 @@ function App() {
             </button>
           )}
 
-          {view === "landing" && (
-            <button className="secondary-button" type="button" aria-expanded={adminAccessOpen}
-              aria-controls={adminAccessOpen ? "admin-access" : undefined} disabled={signingIn}
-              onClick={() => { setAdminError(""); setAdminAccessOpen(!adminAccessOpen); }}>
-              Acesso administrativo
-            </button>
-          )}
         </div>
       </header>
 
-      {view === "landing" ? (
-        <>
-            {adminAccessOpen && (
-              <form id="admin-access" className="hero__admin-form" onSubmit={handleAdminAccess}>
-                <label htmlFor="admin-token">Chave administrativa</label>
-                <input id="admin-token" name="adminToken" type="password" autoComplete="off" required />
-                <button className="secondary-button" type="submit" disabled={signingIn}>
-                  {signingIn ? "Conectando ao servidor…" : "Entrar"}
-                </button>
-                {adminError && <p role="alert">{adminError}</p>}
-              </form>
-            )}
-          <section className="product-intro">
-            <div className="product-intro__copy">
-              <span className="product-intro__category">Rastreabilidade de produtos</span>
-              <h1>Do início ao destino</h1>
-              <p>Por onde seu produto passou antes de chegar até você? O TracePass reúne esse caminho em um passaporte digital.</p>
-              <div className="landing-demo-actions">
-                <a className="hero__demo-link" href={demoWorkspacePath}>Testar o TracePass <span aria-hidden="true">↗</span></a>
-                <PassportPicker />
-              </div>
-            </div>
-            <article className="demo-preview" aria-label="Cenário ilustrativo de rastreabilidade">
-              <header>
-                <div>
-                  <h2>A jornada de uma remessa</h2>
-                  <p>Da expedição ao recebimento</p>
-                </div>
-                <span className="demo-preview__badge">Cenário ilustrativo</span>
-              </header>
-              <div className="demo-preview__detail">
-                <img className="route-illustration__image" src={routeConcept}
-                  alt="Mapa ilustrativo de uma região portuária com três etapas numeradas e conectadas em carmim" />
-                <ol className="demo-preview__events" aria-label="Destaques da linha do tempo">
-                  {previewStops.map((stop, index) => (
-                    <li key={stop.title}>
-                      <span className="demo-preview__event-number" aria-hidden="true">{index + 1}</span>
-                      <div><strong>{stop.title}</strong><small>{stop.description}</small></div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </article>
-          </section>
-          <section className="landing-capabilities" aria-label="O que você pode consultar">
-            <article><span aria-hidden="true">⌖</span><div><h2>De onde veio?</h2><p>Identifique o produto e o fornecedor de origem.</p></div></article>
-            <article><span aria-hidden="true">⇄</span><div><h2>O que mudou no caminho?</h2><p>Veja as movimentações e como cada ocorrência foi tratada.</p></div></article>
-            <article><span aria-hidden="true">▦</span><div><h2>Como consultar?</h2><p>Abra o passaporte pelo QR Code ou compartilhe o link.</p></div></article>
-          </section>
-          <section className="landing-guide" aria-labelledby="landing-guide-title">
-            <header>
-              <div>
-                <h2 id="landing-guide-title">Como testar o TracePass</h2>
-                <p>Use o cenário fictício para acompanhar uma remessa do registro ao passaporte.</p>
-              </div>
-              <a className="landing-passport-link" href={demoWorkspacePath}>Abrir demonstração <span aria-hidden="true">↗</span></a>
-            </header>
-            <DemoGuide />
-          </section>
-        </>
-      ) : (
         <section className="dashboard">
           {showAudit ? <RecordAudit onClose={() => setShowAudit(false)} /> : <>
           {portfolioMode && <section className="workspace-intro">
@@ -420,7 +396,7 @@ function App() {
             <div>
               <h1>{isWorkshop ? "Demonstração interativa" : portfolioMode ? "Cadastros da demonstração" : "Painel de rastreabilidade"}</h1>
               <p>{isWorkshop
-                ? "Experimente o fluxo completo com dados fictícios. Os registros ficam neste navegador."
+                ? "Experimente o fluxo completo com dados fictícios. As alterações duram até você sair ou recarregar."
                 : "Cadastre, acompanhe e compartilhe os registros dos seus lotes."}</p>
             </div>
             {isWorkshop && <PassportPicker />}
@@ -658,7 +634,6 @@ function App() {
           {area === "Ocorrências" && <IncidentPanel companies={companies} initialBatch={selectedBatch} />}
           </>}
         </section>
-      )}
     </main>
   );
 }

@@ -70,6 +70,7 @@ public class PortfolioDemoController {
         if (!audit.isMissingNode() && !audit.isArray()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
+        ShipmentSnapshot.validate(workspace);
         String serialized = json.writeValueAsString(workspace);
         if (serialized.length() > 1_000_000) {
             throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);

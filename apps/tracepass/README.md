@@ -1,6 +1,6 @@
 # TracePass
 
-Rastreabilidade de produtos por lote, do fornecedor de origem ao destino. O painel registra o que aconteceu com cada remessa. O passaporte digital reúne esses registros em uma consulta que pode ser compartilhada por link ou QR Code.
+Rastreabilidade de produtos por lote, da fabricação ao recebimento. O painel registra o que aconteceu com cada remessa. O passaporte digital reúne esses registros em uma consulta que pode ser compartilhada por link ou QR Code.
 
 [TracePass na Vercel](https://tracepass-enterprise.vercel.app) · [API interativa (Swagger)](https://tracepass-api.onrender.com/swagger-ui/index.html)
 
@@ -10,15 +10,11 @@ Rastreabilidade de produtos por lote, do fornecedor de origem ao destino. O pain
 
 ## Experimente em três passos
 
-Abra a demonstração pelo botão **Testar o TracePass** na página inicial. O cenário traz uma empresa, um produto, um fornecedor e um lote fictícios. A demonstração roda no navegador e os registros criados ficam nele.
+1. Abra [a demonstração guiada](https://tracepass-enterprise.vercel.app/laboratorio?guiado=1). Ela começa em uma remessa fictícia que saiu de Florianópolis.
+2. Confirme a passagem por São José. O mapa passa a mostrar dois pontos confirmados e o histórico recebe o evento.
+3. Abra o **Passaporte da sessão** para conferir o mesmo registro ou escolha **Explorar painel** para consultar os demais exemplos.
 
-| Passo | Onde ir | O que fazer |
-| --- | --- | --- |
-| **1. Escolha o lote** | **Lotes** | Use o lote já cadastrado. Para montar outro cenário, cadastre produto e fornecedor na mesma empresa e vincule os dois ao novo lote. |
-| **2. Registre um evento** | **Movimentações** | Informe o tipo, o título, o local e o horário. Use o zoom e arraste o mapa para navegar. Clique no local desejado e escolha **Adicionar evento**. |
-| **3. Consulte o resultado** | **Lotes → Ver passaporte** | Abra o passaporte do mesmo lote. Confira o evento na jornada e selecione **Destacar no mapa** para localizar o ponto. |
-
-O botão **Ver Passaporte** no topo da demonstração abre uma amostra pronta. Para ver os dados que você acabou de registrar, abra o passaporte do lote correspondente em **Lotes**. Para simular avaria ou outro desvio, entre em **Ocorrências**, escolha o lote e acompanhe o registro até a resolução.
+A sessão é independente dos passaportes publicados. Recarregar a demonstração restaura os exemplos.
 
 ### Corrija ou arquive um registro
 
@@ -31,19 +27,17 @@ Arquive primeiro os lotes vinculados antes de arquivar um produto ou fornecedor.
 ~~~mermaid
 flowchart LR
     E[Empresa] --> P[Produto]
-    E --> F[Fornecedor]
-    P --> L[Lote]
-    F --> L
-    L --> M[Movimentações]
-    L --> O[Ocorrências, quando houver]
+    F[Fornecedor opcional] --> L[Lote de fabricação]
+    P --> L
+    L --> R[Remessa]
+    R --> M[Movimentações e ocorrências]
     L --> D[Passaporte digital]
     M --> D
-    O --> D
 ~~~
 
-Produtos e fornecedores podem ser cadastrados em qualquer ordem. O lote identifica a remessa e associa o produto ao fornecedor de origem. As movimentações registram eventos ao longo do tempo. Ocorrências de gravidade alta ou crítica podem acionar bloqueio preventivo.
+O lote de fabricação registra procedência, validade e saldo. Uma ou mais remessas podem usar esse saldo. Cada remessa registra sua trajetória e confirma as etapas em ordem. O fornecedor é opcional quando a empresa fabrica o produto.
 
-O mapa conecta os pontos informados em ordem cronológica. A linha pontilhada indica a sequência de registros, sem inferir o caminho rodoviário percorrido. Os números em branco indicam contagens comuns, amarelo sinaliza atenção e vermelho identifica riscos ativos urgentes.
+Quando o serviço rodoviário responde, o mapa desenha o trajeto estimado pelas vias. Quando fica indisponível, as paradas continuam acessíveis e a linha pontilhada indica a sequência planejada.
 
 ## Arquitetura
 
@@ -78,7 +72,7 @@ npm ci
 npm run dev
 ~~~
 
-Abra **http://localhost:5173/laboratorio** para testar operações com dados fictícios ou **http://localhost:5173/demo** para consultar o passaporte de amostra. Essas duas rotas podem ser usadas sem iniciar a API.
+Abra **http://localhost:5173/laboratorio?guiado=1** para iniciar a demonstração ou **http://localhost:5173/demo** para consultar o passaporte de amostra. Essas duas rotas podem ser usadas sem iniciar a API.
 
 ### API e banco de dados
 
@@ -96,7 +90,8 @@ O Vite encaminha as chamadas da aplicação local para a API na porta `8080`. Em
 
 ### Verificações
 
-- No frontend, execute `npm run lint` e `npm run build`.
+- No frontend, execute `npm run lint` e `npm run test:demo`. O teste gera o build e verifica no navegador a abertura da demonstração, a confirmação da parada, o histórico, o passaporte e a restauração da sessão.
+- O teste usa Edge ou Chrome no Windows e Chrome no macOS. No Linux usa `chromium`. Defina `TRACEPASS_BROWSER` se o executável estiver em outro local.
 - No backend, execute `.\mvnw.cmd test` com o ambiente de teste configurado.
 
 ## Cartografia

@@ -252,12 +252,6 @@
   background: radial-gradient(ellipse at bottom left, #2e101c 0, transparent 36%), #0d0b0e;
 }
 
-.app .brand__symbol,
-.public-passport .passport-brand > span {
-  color: #f05e80;
-  border-color: #85243d;
-  background: #211018;
-}
 
 .app .header__actions .secondary-button {
   color: #f4efea;

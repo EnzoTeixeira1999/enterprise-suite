@@ -1,3 +1,4 @@
+import TracePassMark from "./TracePassMark";
 import { useEffect, useState } from "react";
 import { demoPath } from "../demoPassport";
 import JourneyMap from "./JourneyMap";
@@ -306,7 +307,7 @@ function PublicPassport({
     <main className="public-passport passport-redesign">
       <header className="passport-header">
         <a className="passport-brand" href={workspace ? demoWorkspacePath : "/"}>
-          <span aria-hidden="true">TP</span>
+          <TracePassMark />
 
           <div>
             <strong>TracePass</strong>

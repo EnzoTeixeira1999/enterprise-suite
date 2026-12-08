@@ -1,7 +1,7 @@
+import type { Shipment } from "../operations/model";
 import { demoPassport } from "../demoPassport";
 
 export const demoWorkspacePath = "/laboratorio";
-const storageKey = "tracepass.workspace.v1";
 
 type RecordData = Record<string, unknown>;
 type Row = RecordData & { id: string };
@@ -19,6 +19,7 @@ export type Workspace = {
   movements: Row[];
   incidents: Row[];
   audit?: AuditEntry[];
+  shipments?: Shipment[];
 };
 
 const statusAfterMovement: Record<string, string> = {
@@ -61,25 +62,11 @@ export function seedDemoWorkspace(): Workspace {
 let workspaceCache: Workspace | undefined;
 
 export function getWorkspace(initial?: Workspace): Workspace {
-  if (workspaceCache) return workspaceCache;
-  try {
-    const saved = window.localStorage.getItem(storageKey);
-    if (saved) {
-      workspaceCache = JSON.parse(saved) as Workspace;
-      return workspaceCache;
-    }
-  } catch {
-    // A browser that blocks storage can still run the demonstration in memory.
-  }
-  workspaceCache = initial ?? seedDemoWorkspace();
-  return workspaceCache;
+  return workspaceCache ??= initial ?? seedDemoWorkspace();
 }
-
 export function saveWorkspace(workspace: Workspace) {
   workspaceCache = workspace;
-  try { window.localStorage.setItem(storageKey, JSON.stringify(workspace)); } catch { /* Keep in memory. */ }
 }
-
 function error(status: number, message: string) {
   return Response.json({ message }, { status });
 }
@@ -324,14 +311,14 @@ export async function requestDemoWorkspace(path: string, options?: RequestInit, 
     if (method === "GET") return Response.json(active(batches).map((row) => batchDetails(workspace, row)));
     if (method === "POST") {
       const supplier = active(workspace.suppliers).find((row) => row.id === body.supplierId && row.companyId === companyId);
-      if (!supplier) return error(400, "Selecione um fornecedor desta empresa.");
+      if (body.supplierId && !supplier) return error(400, "Selecione um fornecedor desta empresa.");
       if (batches.some((row) => string(row.batchCode).toLowerCase() === string(body.batchCode).toLowerCase())) return error(409, "Código de lote já cadastrado.");
       if (body.expirationDate && string(body.expirationDate) < string(body.manufactureDate)) return error(400, "A validade deve ser posterior à fabricação.");
       if (!(Number(body.initialQuantity) > 0)) return error(400, "Informe uma quantidade positiva.");
       return create(workspace.batches, {
         ...body, ...companyLink, productId, productName: product.name, productSku: product.sku, productUnit: product.unit,
-        supplierName: supplier.tradeName, supplierTaxId: supplier.taxId, supplierCity: supplier.city,
-        supplierState: supplier.state, supplierCountry: supplier.country, currentQuantity: body.initialQuantity, status: "REGISTERED",
+        supplierName: supplier?.tradeName ?? null, supplierTaxId: supplier?.taxId ?? null, supplierCity: supplier?.city ?? null,
+        supplierState: supplier?.state ?? null, supplierCountry: supplier?.country ?? null, currentQuantity: body.initialQuantity, status: "REGISTERED",
       });
     }
   }
