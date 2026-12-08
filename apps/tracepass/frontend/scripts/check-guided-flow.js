@@ -48,6 +48,17 @@
     await until(() => find(".ops-notice")?.textContent.includes("reiniciada"), "Reinício da sessão");
     find('[aria-label="Abrir movimentação SC-ENV-002"]').click();
     await until(() => find(".movement-route-progress")?.textContent.includes("1/3"), "Reinício recupera o progresso original");
+    click("Editar envio e trajetória");
+    await until(() => !!find(".ops-form .ops-danger"), "Opção de apagar no formulário");
+    click("Apagar registro");
+    await until(() => !!find(".ops-archive-confirm"), "Confirmação de arquivamento");
+    click("Manter registro");
+    await until(() => !find(".ops-archive-confirm"), "Cancelamento mantém a remessa");
+    click("Apagar registro");
+    await until(() => !!find(".ops-archive-confirm"), "Reabertura da confirmação");
+    click("Confirmar arquivamento");
+    await until(() => !find('[aria-label="Abrir movimentação SC-ENV-002"]') && !!find(".movement-card-open"),
+      "Remessa arquivada sai da lista sem apagar o restante");
   }
   void verify().then(
     () => { document.documentElement.dataset.guidedCheck = "pass"; },

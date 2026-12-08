@@ -29,7 +29,7 @@ export default function ProductDetails({ product, workspace, recentBatch, onEdit
     <div className="ops-grid">
       {batches.map((batch) => {
         const balance = batchBalance(batch, shipments);
-        const linked = shipments.filter((item) => item.batchId === batch.id);
+        const linked = shipments.filter((item) => item.batchId === batch.id && !item.archivedAt);
         const supplier = workspace.suppliers.find((item) => item.id === batch.supplierId);
         const blocked = batch.status === "BLOCKED";
         return <article className="ops-card ops-card-body ops-batch-card" data-recent={batch.id === recentBatch} key={batch.id}>

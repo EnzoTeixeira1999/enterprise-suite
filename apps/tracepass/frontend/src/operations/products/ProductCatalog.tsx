@@ -66,7 +66,7 @@ function ProductOverview({ product, workspace, onOpen, onEdit, onBatch, onShipme
   const batch = batches.find((item) => item.id === batchId) ?? batches[0];
   const available = batch ? batchBalance(batch, shipments).available : undefined;
   const currentMovements = movements.filter((item) => item.batchId === batch?.id);
-  const currentShipments = shipments.filter((item) => item.batchId === batch?.id);
+  const currentShipments = shipments.filter((item) => item.batchId === batch?.id && !item.archivedAt);
   const shipment = currentShipments.find((item) => item.id === shipmentId);
   const recordedStops = shipment
     ? shipment.stops.filter((item) => item.confirmedAt).length
@@ -101,7 +101,7 @@ function ProductOverview({ product, workspace, onOpen, onEdit, onBatch, onShipme
         {batch && <p>Lote {valueOf(batch.batchCode)}{available !== undefined && Number.isFinite(available) ? " · Saldo disponível: " + available.toLocaleString("pt-BR") : ""}</p>}
       </div>
       <dl><div><dt><PartyIcon name="stack" />Lotes</dt><dd>{batches.length}</dd></div>
-        <div><dt><PartyIcon name="truck" />Movimentações</dt><dd>{movements.length + shipments.reduce((count, item) => count + item.stops.filter((stop) => stop.confirmedAt).length, 0)}</dd></div></dl><ProductStatus product={product} />
+        <div><dt><PartyIcon name="truck" />Movimentações</dt><dd>{movements.length + shipments.filter((item) => !item.archivedAt).reduce((count, item) => count + item.stops.filter((stop) => stop.confirmedAt).length, 0)}</dd></div></dl><ProductStatus product={product} />
     </section>
     <article className="party-panel product-overview">
       <div className="product-overview-header">

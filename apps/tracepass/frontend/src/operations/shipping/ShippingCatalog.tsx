@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Workspace } from "../../services/demoWorkspace";
 import { Photo, Status } from "../Catalog";
-import { statusOf, titleOf, type Shipment } from "../model";
+import { statusOf, titleOf, visibleShipments, type Shipment } from "../model";
 import PartyIcon from "../parties/PartyIcon";
 import { ShippingPassport } from "./ShippingPassport";
 import { shippingRecord } from "./shippingData";
@@ -23,17 +23,18 @@ export default function ShippingCatalog({ workspace, selected, hidden, sessionOn
   const [status, setStatus] = useState("");
   const [filtersVisible, setFiltersVisible] = useState(false);
   const [page, setPage] = useState(() => {
-    const index = workspace?.shipments?.findIndex((shipment) => shipment.id === selected) ?? -1;
+    const index = visibleShipments(workspace).findIndex((shipment) => shipment.id === selected);
     return index < 0 ? 0 : Math.floor(index / pageSize);
   });
   const search = query.trim().toLocaleLowerCase("pt-BR");
-  const matches = workspace?.shipments?.filter((shipment) => {
+  const shipments = visibleShipments(workspace);
+  const matches = workspace ? shipments.filter((shipment) => {
     if (status && statusOf(shipment).color !== status) return false;
     if (!search) return true;
     const record = shippingRecord(workspace, shipment);
     return [shipment.code, titleOf(record.product), record.company, record.origin, record.destination, record.batch]
       .join(" ").toLocaleLowerCase("pt-BR").includes(search);
-  }) ?? [];
+  }) : [];
   const lastPage = Math.max(0, Math.ceil(matches.length / pageSize) - 1);
   const currentPage = Math.min(page, lastPage);
   const visible = matches.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
@@ -57,7 +58,7 @@ export default function ShippingCatalog({ workspace, selected, hidden, sessionOn
     </section>
     <div className="shipping-columns">
       <section className="shipping-list" aria-label="Catálogo de lotes de envio">
-        <header><h2>Catálogo de Lotes de Envio <span>({workspace?.shipments?.length ?? 0})</span></h2>
+        <header><h2>Catálogo de Lotes de Envio <span>({shipments.length})</span></h2>
           <button className="shipping-create" type="button" disabled={!workspace || saving} onClick={onCreate}><PartyIcon name="plus" />Novo lote</button>
         </header>
         <div className="shipping-search"><label><PartyIcon name="search" />

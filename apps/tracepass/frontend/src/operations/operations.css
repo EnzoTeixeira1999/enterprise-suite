@@ -23,6 +23,9 @@
 .ops button { cursor: pointer; padding: .62rem .85rem; text-align: left; font-weight: 650; min-height: 42px; }
 .ops button:hover, .ops button[aria-current], .ops button[aria-pressed="true"] { border-color: #ba5377; background: #392132; }
 .ops button:disabled { opacity: .55; cursor: wait; }
+.ops button.ops-danger { color: #ffabbf; border-color: #a34b63; background: #3d1725; }
+.ops button.ops-danger:hover { background: #561e32; border-color: #ff829f; }
+.ops-archive-confirm { flex-basis: 100%; display: grid; gap: .5rem; }
 .ops :is(button,a,input,textarea,select,summary):focus-visible { outline: 2px solid #ff9bbc; outline-offset: 3px; }
 .ops input, .ops select, .ops textarea { width: 100%; padding: .65rem .8rem; min-height: 42px; }
 .ops textarea { min-height: 96px; resize: vertical; }

@@ -207,15 +207,16 @@ export async function requestDemoWorkspace(path: string, options?: RequestInit, 
       const blockers = {
         companies: () => active([...workspace.products, ...workspace.suppliers]).some((item) => item.companyId === row.id),
         products: () => active(workspace.batches).some((item) => item.productId === row.id),
-        suppliers: () => active(workspace.batches).some((item) => item.supplierId === row.id),
-        batches: () => activeIncidents(matching(workspace.incidents, "batchId", row.id)).length > 0,
+        suppliers: () => active([...workspace.products, ...workspace.batches]).some((item) => item.supplierId === row.id),
+        batches: () => activeIncidents(matching(workspace.incidents, "batchId", row.id)).length > 0
+          || (workspace.shipments ?? []).some((shipment) => shipment.batchId === row.id && !shipment.archivedAt),
         movements: () => ["BLOCK", "RELEASE"].includes(string(row.movementType)),
       };
       const messages = {
         companies: "Arquive primeiro os produtos e fornecedores ativos desta empresa.",
         products: "Arquive primeiro os lotes vinculados a este cadastro.",
-        suppliers: "Arquive primeiro os lotes vinculados a este cadastro.",
-        batches: "Resolva as ocorrências ativas antes de arquivar o lote.",
+        suppliers: "Remova os vínculos ou arquive primeiro os produtos e lotes ativos deste fornecedor.",
+        batches: "Arquive as remessas vinculadas e resolva as ocorrências ativas antes de arquivar o lote.",
         movements: "Eventos de bloqueio e liberação permanecem no histórico de segurança.",
       };
       if (blockers[entity]()) return error(409, messages[entity]);

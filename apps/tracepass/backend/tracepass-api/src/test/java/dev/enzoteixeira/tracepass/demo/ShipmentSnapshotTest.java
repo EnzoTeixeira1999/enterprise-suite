@@ -40,6 +40,14 @@ class ShipmentSnapshotTest {
     }
 
     @Test
+    void archivedUndispatchedShipmentReleasesInventoryButArchivedDispatchDoesNot() {
+        String archived = snapshot.replace("\"quantity\":8", "\"quantity\":11,\"archivedAt\":\"2025-02-11T10:00:00Z\"");
+        assertDoesNotThrow(() -> ShipmentSnapshot.validate(json.readTree(archived)));
+        String dispatched = archived.replace("\"lng\":-46.63", "\"lng\":-46.63,\"confirmedAt\":\"2025-02-10T11:00:00Z\"");
+        assertThrows(ResponseStatusException.class, () -> ShipmentSnapshot.validate(json.readTree(dispatched)));
+    }
+
+    @Test
     void rejectsArrivalWithoutDeparture() {
         String outOfOrder = snapshot.replace("\"lng\":-43.20", "\"lng\":-43.20,\"confirmedAt\":\"2025-02-10T12:00:00Z\"");
         assertThrows(ResponseStatusException.class, () -> ShipmentSnapshot.validate(json.readTree(outOfOrder)));

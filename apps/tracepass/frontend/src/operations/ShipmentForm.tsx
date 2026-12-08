@@ -1,14 +1,15 @@
 import { useRef, useState, type FormEvent } from "react";
 import type { Workspace } from "../services/demoWorkspace";
 import RouteMap from "./RouteMap";
+import ArchiveAction from "./ArchiveAction";
 import { activeRows, batchBalance, dateInput, saveShipment, valueOf, type Shipment, type Stop } from "./model";
 
 type Draft = Omit<Stop, "lat" | "lng"> & { lat: string; lng: string };
 const blank = (): Draft => ({ id: crypto.randomUUID(), name: "", lat: "", lng: "" });
 
-export default function ShipmentForm({ shipment, initialBatchId, workspace, saving, onSave, onClose }: {
+export default function ShipmentForm({ shipment, initialBatchId, workspace, saving, onSave, onClose, onArchive }: {
   shipment?: Shipment; initialBatchId?: string; workspace: Workspace; saving: boolean;
-  onSave: (apply: (next: Workspace) => void) => Promise<boolean>; onClose: (id?: string) => void;
+  onSave: (apply: (next: Workspace) => void) => Promise<boolean>; onClose: (id?: string) => void; onArchive?: () => Promise<void>;
 }) {
   const [stops, setStops] = useState<Draft[]>(() => shipment?.stops.map((stop) => ({
     ...stop, lat: String(stop.lat), lng: String(stop.lng),
@@ -130,6 +131,7 @@ export default function ShipmentForm({ shipment, initialBatchId, workspace, savi
       {step > 0 && <button type="button" onClick={() => goToStep(step - 1)}>Etapa anterior</button>}
       <button className="ops-primary" disabled={saving}>{step === 2 ? "Salvar envio" : "Continuar"}</button>
       <button type="button" onClick={() => onClose()}>Cancelar</button>
+      {onArchive && <ArchiveAction busy={saving} onArchive={onArchive} />}
     </div>
   </form>;
 }

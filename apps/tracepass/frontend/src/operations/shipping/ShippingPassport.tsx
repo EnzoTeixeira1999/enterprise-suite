@@ -38,7 +38,7 @@ export function ShippingPassport({ shipment, workspace, publishedUrl, availabili
   return <article className="shipping-passport" tabIndex={-1}>
     <header className="shipping-passport-heading">
       <span className="shipping-passport-icon"><PartyIcon name="truck" /></span>
-      <div><h2>Passaporte da Remessa</h2><p>{sessionOnly ? "Consulta da sessão de teste" : "Detalhes e rastreabilidade da remessa."}</p></div>
+      <div><h2>Passaporte da Remessa</h2><p>{shipment.archivedAt ? "Remessa arquivada" : sessionOnly ? "Consulta da sessão de teste" : "Detalhes e rastreabilidade da remessa."}</p></div>
       <div className="shipping-passport-actions">
         {onEdit && <button type="button" onClick={onEdit}><PartyIcon name="edit" />Editar envio</button>}
         <button type="button" disabled={!publishedUrl} title={!publishedUrl ? availability ?? "O envio precisa estar publicado." : undefined} onClick={() => { if (publishedUrl) void share(publishedUrl); }}><PartyIcon name="link" />Compartilhar</button>

@@ -1,5 +1,5 @@
 import type { Workspace } from "../../services/demoWorkspace";
-import { valueOf, type CatalogRow } from "../model";
+import { valueOf, visibleShipments, type CatalogRow } from "../model";
 import type { Profile } from "../Catalog";
 
 export type Origin = "own" | "partner";
@@ -29,6 +29,6 @@ export function partyLinks(workspace: Workspace, profile: Profile) {
   const productIds = new Set(products.map((item) => item.id));
   const batches = scopedBatches.filter((batch) => productIds.has(valueOf(batch.productId)));
   const batchIds = new Set(batches.map((item) => item.id));
-  const shipments = (workspace.shipments ?? []).filter((item) => batchIds.has(item.batchId));
+  const shipments = visibleShipments(workspace).filter((item) => batchIds.has(item.batchId));
   return { row, company, ownCompany, suppliers, products, batches, shipments };
 }

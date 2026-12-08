@@ -1,3 +1,4 @@
+import ArchiveAction from "./ArchiveAction";
 import PhotoField from "./PhotoField";
 import { useRef, useState, type FormEvent } from "react";
 import type { Workspace } from "../services/demoWorkspace";
@@ -42,10 +43,10 @@ function batchValues(fields: Record<string, string>, existing?: CatalogRow) {
   };
 }
 
-export default function CatalogForm({ collection, row, context, workspace, onSave, onSaved, onCancel, saving }: {
+export default function CatalogForm({ collection, row, context, workspace, onSave, onSaved, onCancel, onArchive, saving }: {
   collection: Collection; row?: CatalogRow; context?: CatalogContext; workspace: Workspace;
   onSave: (apply: (next: Workspace) => void) => Promise<boolean>;
-  onSaved: (result: CatalogResult) => void; onCancel: () => void; saving: boolean;
+  onSaved: (result: CatalogResult) => void; onCancel: () => void; onArchive?: () => Promise<void>; saving: boolean;
 }) {
   const [companyId, setCompanyId] = useState(valueOf(row?.companyId) || context?.companyId || "");
   const productId = valueOf(row?.productId) || context?.productId || "";
@@ -190,6 +191,7 @@ export default function CatalogForm({ collection, row, context, workspace, onSav
       }}>Voltar aos dados do produto</button>}
       <button className="ops-primary" disabled={saving || photoBusy}>{firstBatch ? step === 0 ? "Continuar para o primeiro lote" : "Salvar produto e lote" : "Salvar"}</button>
       <button type="button" onClick={onCancel}>Cancelar</button>
+      {onArchive && <ArchiveAction busy={saving || photoBusy} onArchive={onArchive} />}
     </div>
   </form>;
 }

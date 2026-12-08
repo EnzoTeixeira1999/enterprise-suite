@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Workspace } from "../../services/demoWorkspace";
 import { Photo, Status } from "../Catalog";
-import { titleOf, valueOf } from "../model";
+import { titleOf, valueOf, visibleShipments } from "../model";
 import PartyIcon from "../parties/PartyIcon";
 import { shipmentDate, shippingRecord } from "../shipping/shippingData";
 import { confirmedStops, movementIncidentCount, matchesMovementFilter, movementFilters, movementSearchKey, movementStagesFor, type MovementFilter } from "./movementData";
@@ -25,7 +25,7 @@ export default function MovementsHub({ workspace, hidden, dirty, saving, hasBatc
   const [registration, setRegistration] = useState("");
   const [lastOpened, setLastOpened] = useState("");
   const registrationField = useRef<HTMLSelectElement>(null);
-  const shipments = workspace?.shipments ?? [];
+  const shipments = visibleShipments(workspace);
   const eligible = shipments.filter((shipment) => matchesMovementFilter(shipment, "active"));
   const selectedRegistration = eligible.find((shipment) => shipment.id === registration);
   const records = workspace ? shipments.map((shipment) => ({ shipment, record: shippingRecord(workspace, shipment) })) : [];

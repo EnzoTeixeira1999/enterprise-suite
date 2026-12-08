@@ -32,12 +32,19 @@ final class ShipmentSnapshot {
             require(batch != null, "O lote de fabricação do envio não existe.");
             JsonNode quantity = shipment.path("quantity");
             require(quantity.isNumber() && quantity.decimalValue().signum() > 0, "A quantidade de envio é inválida.");
-            BigDecimal total = allocated.merge(batchId, quantity.decimalValue(), BigDecimal::add);
+            BigDecimal total = archivedBeforeDispatch(shipment) ? allocated.getOrDefault(batchId, BigDecimal.ZERO)
+                    : allocated.merge(batchId, quantity.decimalValue(), BigDecimal::add);
             JsonNode available = batch.path("currentQuantity");
             if (available.isNull() || available.isMissingNode()) available = batch.path("initialQuantity");
             require(available.isNumber() && total.compareTo(available.decimalValue()) <= 0, "Os envios excedem o saldo do lote de fabricação.");
             validateJourney(shipment);
         }
+    }
+
+    private static boolean archivedBeforeDispatch(JsonNode shipment) {
+        if (shipment.path("archivedAt").isMissingNode()) return false;
+        instant(requiredText(shipment, "archivedAt"));
+        return shipment.path("stops").path(0).path("confirmedAt").isMissingNode();
     }
 
     private static void validateJourney(JsonNode shipment) {

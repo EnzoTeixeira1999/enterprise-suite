@@ -8,8 +8,8 @@ import MovementDetails from "./movements/MovementDetails";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadOperations, publishOperations } from "../services/portfolioDemo";
 import { guidedShipmentId, seedOperations } from "../services/operationsDemo";
-import type { Workspace } from "../services/demoWorkspace";
-import { activeRows, valueOf, type CatalogRow, type Shipment } from "./model";
+import { requestDemoWorkspace, type Workspace } from "../services/demoWorkspace";
+import { activeRows, valueOf, visibleShipments, type CatalogRow, type Shipment } from "./model";
 import type { Profile } from "./Catalog";
 import CatalogForm, { type CatalogContext, type CatalogResult, type Collection } from "./CatalogForm";
 import ProductDetails from "./ProductDetails";
@@ -72,7 +72,7 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
         return;
       }
       if (!reset && (next.revision === latest.current || (next.revision < 0 && latest.current !== undefined))) return;
-      if (latest.current === undefined && !next.workspace.shipments?.length) {
+      if (latest.current === undefined && !visibleShipments(next.workspace).length) {
         setView(activeRows(next.workspace.companies).length ? "products" : "companies");
       }
       latest.current = next.revision;
@@ -148,13 +148,13 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
     setProfile({ collection, id: result.id });
   }
 
-  async function save(apply: (draft: Workspace) => void) {
+  async function save(apply: (draft: Workspace) => void | Promise<void>) {
     if (!snapshot || pending.current) return false;
     pending.current = true;
     setSaving(true); setError(""); setNotice("");
     try {
       const draft = structuredClone(snapshot.workspace);
-      apply(draft);
+      await apply(draft);
       const revision = snapshot.revision;
       if (admin) await publishOperations({ revision, workspace: draft });
       else localEdits.current = true;
@@ -172,7 +172,34 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
   }
 
   const workspace = snapshot?.workspace;
-  const shipments = workspace?.shipments ?? [];
+  async function archiveCatalog(collection: Collection, row: CatalogRow) {
+    if (await save(async (draft) => {
+      const response = await requestDemoWorkspace("/api/audit/" + collection + "/" + encodeURIComponent(row.id), { method: "DELETE" }, draft);
+      if (!response.ok) throw new Error((await response.json()).message);
+    })) {
+      setEditor(undefined);
+      setProfile(undefined);
+      setProductReviewId("");
+      if (collection === "products") setProductId("");
+    }
+  }
+
+  async function archiveShipment(id: string) {
+    if (await save((draft) => {
+      const row = visibleShipments(draft).find((item) => item.id === id);
+      if (!row) throw new Error("Remessa ativa não encontrada.");
+      const at = new Date().toISOString();
+      row.archivedAt = at;
+      row.history.push({ at, label: "Remessa arquivada" });
+    })) {
+      setEditor(undefined);
+      setSelected("");
+      setShippingReviewId("");
+      setRegisterMovement(false);
+    }
+  }
+
+  const shipments = visibleShipments(workspace);
   const shipment = shipments.find((item) => item.id === selected);
   const selectedProduct = workspace?.products.find((item) => item.id === productId);
   const hasCompany = !!workspace && activeRows(workspace.companies).length > 0;
@@ -245,9 +272,10 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
           setError("");
         }}>← Voltar</button>}
         {editor?.kind === "catalog" && <CatalogForm key={editor.collection + (editor.row?.id ?? "")} collection={editor.collection}
-          row={editor.row} context={editor.context} workspace={workspace} onSave={save} onSaved={catalogSaved} onCancel={() => setEditor(undefined)} saving={saving} />}
+          row={editor.row} context={editor.context} workspace={workspace} onSave={save} onSaved={catalogSaved} onCancel={() => setEditor(undefined)} saving={saving}
+          onArchive={editor.row ? () => archiveCatalog(editor.collection, editor.row!) : undefined} />}
         {editor?.kind === "shipment" && <ShipmentForm key={editor.shipment?.id ?? editor.batchId ?? "new"} shipment={editor.shipment} initialBatchId={editor.batchId} workspace={workspace} saving={saving}
-          onSave={save} onClose={(id) => {
+          onSave={save} onArchive={editor.shipment ? () => archiveShipment(editor.shipment!.id) : undefined} onClose={(id) => {
             if (id && shippingPage && editor.shipment) {
               setShippingReviewId(id);
               setEditor(undefined);

@@ -7,6 +7,7 @@ export type Shipment = {
   code: string;
   quantity: number;
   assignedAt: string;
+  archivedAt?: string;
   stops: Stop[];
   workflow?: { pickedAt?: string; packedAt?: string; receivedAt?: string };
   history: { at: string; label: string }[];
@@ -15,6 +16,7 @@ export type Shipment = {
 export type CatalogRow = Workspace["products"][number];
 
 export const activeRows = (rows: CatalogRow[]) => rows.filter((row) => !row.archivedAt && row.status !== "INACTIVE");
+export const visibleShipments = (workspace?: Workspace) => (workspace?.shipments ?? []).filter((shipment) => !shipment.archivedAt);
 export const valueOf = (value: unknown) => typeof value === "string" ? value : "";
 export const titleOf = (row: CatalogRow | undefined) => valueOf(row?.tradeName || row?.name || row?.legalName);
 export const dateTime = (value: string) => new Date(value).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
@@ -35,7 +37,7 @@ export function batchBalance(batch: CatalogRow, shipments: Shipment[], exceptId?
   for (const item of shipments) {
     if (item.batchId !== batch.id || item.id === exceptId) continue;
     if (item.stops[0]?.confirmedAt) dispatched += item.quantity;
-    else reserved += item.quantity;
+    else if (!item.archivedAt) reserved += item.quantity;
   }
   const available = Number(batch.currentQuantity ?? batch.initialQuantity) - reserved - dispatched;
   return { available: Math.round(available * 1000) / 1000, reserved, dispatched };
@@ -75,6 +77,7 @@ export function saveShipment(workspace: Workspace, shipment: Shipment) {
   if (!batch) throw new Error("Selecione um lote de fabricação ativo.");
   if (batch.status === "BLOCKED") throw new Error("O lote está bloqueado. Trate a ocorrência antes de alterar o envio.");
   const existing = workspace.shipments ?? [];
+  if (existing.some((item) => item.id === shipment.id && item.archivedAt)) throw new Error("A remessa está arquivada.");
   if (existing.some((item) => item.id !== shipment.id && item.code.toLowerCase() === shipment.code.toLowerCase())) {
     throw new Error("Já existe um envio com esse código.");
   }
