@@ -8,7 +8,7 @@ import MovementDetails from "./movements/MovementDetails";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadOperations, publishOperations } from "../services/portfolioDemo";
 import { guidedShipmentId, seedOperations } from "../services/operationsDemo";
-import { requestDemoWorkspace, type Workspace } from "../services/demoWorkspace";
+import { demoWorkspacePath, requestDemoWorkspace, type Workspace } from "../services/demoWorkspace";
 import { activeRows, valueOf, visibleShipments, type CatalogRow, type Shipment } from "./model";
 import type { Profile } from "./Catalog";
 import CatalogForm, { type CatalogContext, type CatalogResult, type Collection } from "./CatalogForm";
@@ -121,6 +121,10 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
   }
 
   function backToMovements() {
+    if (showIntroduction && window.location.protocol !== "file:") {
+      window.location.assign(demoWorkspacePath);
+      return;
+    }
     setShowIntroduction(false);
     setSelected("");
     setRegisterMovement(false);
