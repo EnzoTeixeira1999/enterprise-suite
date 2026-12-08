@@ -1,5 +1,5 @@
 import TracePassMark from "../components/TracePassMark";
-import { useNotify } from "../components/Notifications";
+import { useNotify } from "../components/notificationContext";
 import ShippingCatalog from "./shipping/ShippingCatalog";
 import ProductCatalog from "./products/ProductCatalog";
 import PartyCatalog from "./parties/PartyCatalog";

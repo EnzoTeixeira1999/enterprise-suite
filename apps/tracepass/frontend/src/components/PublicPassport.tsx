@@ -1,5 +1,6 @@
 import TracePassMark from "./TracePassMark";
-import { FeedbackToast, useNotify } from "./Notifications";
+import { FeedbackToast } from "./Notifications";
+import { useNotify } from "./notificationContext";
 import { useEffect, useState } from "react";
 import { demoPath } from "../demoPassport";
 import JourneyMap from "./JourneyMap";

@@ -1,5 +1,6 @@
 import TracePassMark from "../../components/TracePassMark";
-import { FeedbackToast, useNotify } from "../../components/Notifications";
+import { FeedbackToast } from "../../components/Notifications";
+import { useNotify } from "../../components/notificationContext";
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import type { Workspace } from "../../services/demoWorkspace";

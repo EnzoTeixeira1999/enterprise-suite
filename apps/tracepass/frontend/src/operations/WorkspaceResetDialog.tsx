@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { emptyWorkspace, type Workspace } from "../services/demoWorkspace";
-import { useNotify } from "../components/Notifications";
+import { useNotify } from "../components/notificationContext";
 
 const format = "tracepass-portfolio-backup-v1";
 const requiredCollections = ["companies", "suppliers", "products", "batches", "movements", "incidents"] as const;

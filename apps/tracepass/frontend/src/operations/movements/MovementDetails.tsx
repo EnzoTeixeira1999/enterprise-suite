@@ -7,7 +7,7 @@ import PartyIcon from "../parties/PartyIcon";
 import RouteMap from "../RouteMap";
 import ShipmentGuide from "../ShipmentGuide";
 import { guidedStopId } from "../../services/operationsDemo";
-import { useNotify } from "../../components/Notifications";
+import { useNotify } from "../../components/notificationContext";
 import { downloadShippingPassport, shipmentDate, shippingEvents, shippingRecord } from "../shipping/shippingData";
 import { usePublishedShipping } from "../shipping/usePublishedShipping";
 import { movementStagesFor } from "./movementData";

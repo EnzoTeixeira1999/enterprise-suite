@@ -1,4 +1,4 @@
-import { useNotify } from "../components/Notifications";
+import { useNotify } from "../components/notificationContext";
 import { useRef, useState } from "react";
 import { Photo } from "./Catalog";
 
