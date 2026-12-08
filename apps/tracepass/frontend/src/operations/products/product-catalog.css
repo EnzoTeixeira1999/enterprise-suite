@@ -88,6 +88,3 @@
   .product-link-card { grid-template-columns: auto minmax(0,1fr); }
   .product-link-card .party-active { display: none; }
 }
-@media (max-width: 530px) {
-  .product-head-actions .party-flow li > span:last-child { max-width: 100%; overflow-wrap: anywhere; font-size: .7rem; }
-}

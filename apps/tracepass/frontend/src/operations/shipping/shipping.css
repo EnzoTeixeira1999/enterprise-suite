@@ -203,10 +203,15 @@
 }
 @media (max-width: 440px) {
   .shipping-provenance { grid-template-columns: minmax(0, 1fr); }
-  .shipping-provenance li { font-size: .68rem; }
+  .shipping-guide ol, .shipping-provenance ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .3rem; }
+  .shipping-provenance li { font-size: .76rem; }
+  .shipping-provenance li:nth-child(3) .shipping-provenance-arrow { display: none; }
   .shipping-tracking { grid-template-columns: minmax(0, 1fr); }
   .shipping-qr { grid-column: auto; }
-  .shipping-profile .shipping-profile-photo { min-height: 128px; }
+  .shipping-profile { grid-template-columns: minmax(0, 1fr); }
+  .shipping-profile .shipping-profile-photo { min-height: 0; aspect-ratio: 16 / 9; }
+  .shipping-profile-photo > img:not(.tracepass-mark) { object-fit: contain; background: #f5f2f4; }
+  .shipping-stops button { min-height: 44px; }
   .shipping-title h1::after { width: 16vw; }
   .shipping-title > p:first-child { letter-spacing: .13em; }
   .shipping-title > p:first-child::before { width: 1.6rem; }

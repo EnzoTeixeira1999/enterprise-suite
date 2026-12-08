@@ -244,30 +244,34 @@
 @media (max-width: 620px) {
   .movement-hero-scene { width: 100%; max-height: 165px; opacity: .52; background-size: auto 125%; }
   .movement-introduction .ops-next-step { grid-template-columns: minmax(0, 1fr); }
-  .movement-hub .movement-metrics { display: flex; overflow-x: auto; padding-bottom: .25rem; }
-  .movement-hub .movement-metrics button { flex: 0 0 145px; min-height: 64px; }
+  .movement-hub .movement-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .movement-hub .movement-metrics button { min-height: 56px; }
+  .movement-hub .movement-metrics button:first-child { grid-column: 1 / -1; }
   .movement-hub .movement-controls { gap: .45rem; }
-  .movement-hub .movement-search { flex-basis: 190px; }
-  .movement-hub .movement-chips { flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: .2rem; }
+  .movement-hub .movement-search { flex-basis: 0; }
+  .movement-hub .movement-chips { flex: 1 0 100%; }
+  .movement-hub .movement-chips button { min-height: 44px; white-space: normal; }
   .movement-pagination { display: flex; justify-content: space-between; flex-wrap: wrap; }
-  .movement-guide li { font-size: .65rem; padding-inline: .15rem; }
+  .movement-guide ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem .25rem; }
+  .movement-guide li { font-size: .76rem; padding-inline: .15rem; }
+  .movement-guide li:nth-child(4) .party-flow-arrow { display: none; }
   .movement-detail-columns, .movement-detail-columns > .movement-panel-stack:last-child, .movement-passport-tab { grid-template-columns: minmax(0, 1fr); }
   .movement-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .movement-summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .movement-summary > .ops-status { margin: 0; }
-  .movement-summary { padding-inline: .55rem; gap: .38rem; }
+  .movement-summary > .ops-status { grid-column: 2; justify-self: start; margin: 0; }
+  .movement-summary { grid-template-columns: auto minmax(0, 1fr); padding-inline: .65rem; gap: .5rem; }
   .movement-route .ops-map .leaflet-container { height: 205px; }
   .movement-card { gap: .65rem; }
-  .movement-card-main { grid-template-columns: minmax(46px, 16%) minmax(0, 1fr) minmax(0, 1.04fr); gap: .42rem; }
-  .movement-card-main .ops-photo { min-height: 52px; }
-  .movement-card-route { padding-left: .35rem; }
+  .movement-card-main { grid-template-columns: minmax(56px, 22%) minmax(0, 1fr); align-items: start; gap: .6rem; }
+  .movement-card-main .ops-photo { min-height: 0; }
+  .movement-card-main .ops-photo > img:not(.tracepass-mark) { object-fit: contain; background: #f5f2f4; }
+  .movement-card-route { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--movement-line); padding: .55rem 0 0; }
+  .movement-card-route .movement-card-status { justify-content: start; }
   .movement-card-route .ops-status { white-space: normal; }
-  .movement-mini strong, .movement-mini small { padding-inline: 1px; }
+  .movement-mini { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem 0; }
+  .movement-mini li:nth-child(4)::before { display: none; }
+  .movement-mini strong, .movement-mini small { padding-inline: 2px; font-size: .69rem; }
   .movement-hero h1::after { display: none; }
-}
-@media (max-width: 390px) {
-  .movement-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .movement-card-id > div, .movement-card-route > div { font-size: .67rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .movement-card, .movement-hub button, .movement-detail button { transition: background-color 180ms, border-color 180ms, box-shadow 180ms; }

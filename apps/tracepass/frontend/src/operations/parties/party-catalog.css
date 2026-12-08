@@ -239,6 +239,9 @@
   .party-flow { flex-direction: column; align-items: stretch; gap: .7rem; }
   .party-flow-title { border: 0; padding: 0; gap: .5rem; }
   .party-flow li { padding-inline: 3px; }
+  .party-flow ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .3rem; }
+  .party-flow li > span:last-child { max-width: none; font-size: .76rem; }
+  .party-profile-top > .ops-photo > img:not(.tracepass-mark) { object-fit: contain; background: #f5f2f4; }
   .party-tools { gap: .4rem; }
   .ops--parties .party-catalog > .party-tabs button { min-width: 0; }
   .party-profile-top { grid-template-columns: 24% minmax(0, 1fr); gap: .6rem; }
