@@ -1,17 +1,18 @@
+import { t } from "../i18n";
 import { useNotify } from "../components/notificationContext";
 import { useRef, useState } from "react";
 import { Photo } from "./Catalog";
 
 async function preparePhoto(file: File): Promise<string> {
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    throw new Error("Escolha uma foto JPG, PNG ou WebP.");
+    throw new Error(t("Escolha uma foto JPG, PNG ou WebP."));
   }
-  if (file.size > 12 * 1024 * 1024) throw new Error("Escolha uma foto de até 12 MB.");
+  if (file.size > 12 * 1024 * 1024) throw new Error(t("Escolha uma foto de até 12 MB."));
   const image = await createImageBitmap(file);
   try {
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d");
-    if (!context) throw new Error("Não foi possível preparar a foto.");
+    if (!context) throw new Error(t("Não foi possível preparar a foto."));
     for (const size of [480, 320, 240]) {
       const scale = Math.min(1, size / Math.max(image.width, image.height));
       canvas.width = Math.max(1, Math.round(image.width * scale));
@@ -22,7 +23,7 @@ async function preparePhoto(file: File): Promise<string> {
       const source = canvas.toDataURL("image/jpeg", 0.76);
       if (source.length < 55_000) return source;
     }
-    throw new Error("A foto ficou muito grande. Selecione uma imagem menor.");
+    throw new Error(t("A foto ficou muito grande. Selecione uma imagem menor."));
   } finally {
     image.close();
   }
@@ -42,7 +43,7 @@ export default function PhotoField({ source, onChange, busy, onBusy }: {
       onChange(await preparePhoto(file));
       setLinkOpen(false);
     } catch (cause) {
-      notify(cause instanceof Error ? cause.message : "Não foi possível abrir a foto.", "error");
+      notify(cause instanceof Error ? cause.message : t("Não foi possível abrir a foto."), "error");
     } finally {
       onBusy(false);
     }
@@ -55,35 +56,35 @@ export default function PhotoField({ source, onChange, busy, onBusy }: {
       onChange(url.href);
       setLinkOpen(false);
     } catch {
-      notify("Informe um endereço HTTPS válido para a foto.", "error");
+      notify(t("Informe um endereço HTTPS válido para a foto."), "error");
     }
   }
 
   return <div className="ops-wide ops-photo-field">
     <Photo row={source ? { id: "preview", photoUrl: source } : undefined} />
     <div>
-      <strong>Foto</strong>
-      <p>Adicione um arquivo JPG, PNG ou WebP, ou use um link HTTPS.</p>
-      <input ref={input} type="file" aria-label="Arquivo da foto" accept="image/jpeg,image/png,image/webp" hidden
+      <strong>{t("Foto")}</strong>
+      <p>{t("Adicione um arquivo JPG, PNG ou WebP, ou use um link HTTPS.")}</p>
+      <input ref={input} type="file" aria-label={t("Arquivo da foto")} accept="image/jpeg,image/png,image/webp" hidden
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = "";
           if (file) void select(file);
         }} />
       <div className="ops-actions">
-        <button type="button" disabled={busy} onClick={() => input.current?.click()}>{busy ? "Preparando foto…" : source ? "Trocar foto" : "Adicionar foto"}</button>
+        <button type="button" disabled={busy} onClick={() => input.current?.click()}>{busy ? t("Preparando foto…") : source ? t("Trocar foto") : t("Adicionar foto")}</button>
         <button type="button" disabled={busy} aria-expanded={linkOpen} onClick={() => {
           setLink(/^https:\/\//i.test(source) ? source : "");
           setLinkOpen(!linkOpen);
-        }}>Usar link</button>
-        {source && <button type="button" disabled={busy} onClick={() => onChange("")}>Remover foto</button>}
+        }}>{t("Usar link")}</button>
+        {source && <button type="button" disabled={busy} onClick={() => onChange("")}>{t("Remover foto")}</button>}
       </div>
       {linkOpen && <div className="ops-photo-link">
-        <label>Link da foto<input type="text" inputMode="url" placeholder="https://" value={link}
+        <label>{t("Link da foto")}<input type="text" inputMode="url" placeholder="https://" value={link}
           onChange={(event) => setLink(event.target.value)} onKeyDown={(event) => {
             if (event.key === "Enter") { event.preventDefault(); applyLink(); }
           }} /></label>
-        <button type="button" onClick={applyLink}>Aplicar link</button>
+        <button type="button" onClick={applyLink}>{t("Aplicar link")}</button>
       </div>}
     </div>
   </div>;

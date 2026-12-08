@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useMemo } from "react";
 import {
   CircleMarker,
@@ -103,38 +104,34 @@ function LocationPicker({
     <div className="location-picker">
       <div className="location-picker__heading">
         <div>
-          <strong>Local deste evento</strong>
+          <strong>{t("Local deste evento")}</strong>
           <span>
-            Arraste para navegar e use + ou − para ajustar o zoom. Clique
-            para marcar o local do evento. Pode escolher um ponto em outro país.
-          </span>
+            {t("Arraste para navegar e use + ou − para ajustar o zoom. Clique para marcar o local do evento. Pode escolher um ponto em outro país.")}</span>
         </div>
 
         {selectedPosition && (
-          <small>Local escolhido</small>
+          <small>{t("Local escolhido")}</small>
         )}
       </div>
 
       <details className="location-picker__manual">
-        <summary>Inserir coordenadas manualmente</summary>
-        <p>Preencha os dois campos em graus decimais. Use o sinal − para sul e oeste.</p>
+        <summary>{t("Inserir coordenadas manualmente")}</summary>
+        <p>{t("Preencha os dois campos em graus decimais. Use o sinal − para sul e oeste.")}</p>
         <div className="location-picker__coordinates">
           <label>
-            Latitude (−90 a 90)
-            <input inputMode="decimal" value={latitude} placeholder="-23.9608"
+            {t("Latitude (−90 a 90)")}<input inputMode="decimal" value={latitude} placeholder="-23.9608"
               onChange={(event) => onSelect(event.target.value.replace(",", "."), longitude)} />
           </label>
           <label>
-            Longitude (−180 a 180)
-            <input inputMode="decimal" value={longitude} placeholder="-46.3336"
+            {t("Longitude (−180 a 180)")}<input inputMode="decimal" value={longitude} placeholder="-46.3336"
               onChange={(event) => onSelect(latitude, event.target.value.replace(",", "."))} />
           </label>
         </div>
         {(latitude || longitude) && !selectedPosition && (
-          <p role="status">Informe uma latitude e uma longitude válidas.</p>
+          <p role="status">{t("Informe uma latitude e uma longitude válidas.")}</p>
         )}
         {(latitude || longitude) && <button type="button" className="secondary-button"
-          onClick={() => onSelect("", "")}>Limpar coordenadas</button>}
+          onClick={() => onSelect("", "")}>{t("Limpar coordenadas")}</button>}
       </details>
 
       <div className="location-picker__map">
@@ -184,7 +181,7 @@ function LocationPicker({
               }}
             >
               <Tooltip direction="top">
-                Evento anterior:{" "}
+                {t("Evento anterior:")}{" "}
                 {origin?.locationName ?? origin?.title}
               </Tooltip>
             </CircleMarker>
@@ -202,8 +199,7 @@ function LocationPicker({
               }}
             >
               <Tooltip direction="top">
-                Local do novo evento
-              </Tooltip>
+                {t("Local do novo evento")}</Tooltip>
             </CircleMarker>
           )}
         </MapContainer>
@@ -213,19 +209,17 @@ function LocationPicker({
         {originPosition && (
           <span>
             <i className="location-picker__dot location-picker__dot--origin" />
-            Último evento
-          </span>
+            {t("Último evento")}</span>
         )}
 
         {selectedPosition && (
           <span>
             <i className="location-picker__dot location-picker__dot--selected" />
-            Novo evento
-          </span>
+            {t("Novo evento")}</span>
         )}
 
         {!selectedPosition && (
-          <p>Clique no mapa para selecionar o próximo ponto.</p>
+          <p>{t("Clique no mapa para selecionar o próximo ponto.")}</p>
         )}
       </div>
     </div>

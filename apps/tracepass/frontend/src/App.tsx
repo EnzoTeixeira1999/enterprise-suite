@@ -1,3 +1,4 @@
+import { languageHref, locale, msg, t } from "./i18n";
 import { FeedbackToast } from "./components/Notifications";
 import TracePassMark from "./components/TracePassMark";
 import EnterpriseHome from "./components/enterprise/EnterpriseHome";
@@ -31,9 +32,9 @@ const localPreview = window.location.protocol === "file:";
 const testHref = localPreview ? "#demonstracao" : demoWorkspacePath;
 
 const demoGuide = [
-  { title: "Abra um lote", description: "Vá a Lotes para usar a remessa fictícia que já vem cadastrada. Também é possível cadastrar seu próprio produto, fornecedor e lote." },
-  { title: "Registre um evento", description: "Em Movimentações, selecione o lote, informe o evento e marque o local no mapa. Salve para acrescentar o ponto à jornada." },
-  { title: "Confira o passaporte", description: "Em Lotes, abra o passaporte do mesmo lote e compare o mapa com a linha do tempo. Use Ocorrências se precisar simular um desvio." },
+  { title: t("Abra um lote"), description: t("Vá a Lotes para usar a remessa fictícia que já vem cadastrada. Também é possível cadastrar seu próprio produto, fornecedor e lote.") },
+  { title: t("Registre um evento"), description: t("Em Movimentações, selecione o lote, informe o evento e marque o local no mapa. Salve para acrescentar o ponto à jornada.") },
+  { title: t("Confira o passaporte"), description: t("Em Lotes, abra o passaporte do mesmo lote e compare o mapa com a linha do tempo. Use Ocorrências se precisar simular um desvio.") },
 ];
 
 function DemoGuide() {
@@ -54,21 +55,21 @@ const workflowSteps = ["Empresas", "Produtos", "Fornecedores", "Lotes", "Movimen
 type Area = typeof workflowSteps[number] | "Ocorrências";
 
 const areaHelp: Record<Area, string> = {
-  Empresas: "Use uma empresa existente ou cadastre a organização responsável pela operação. Selecione a mesma empresa nos cadastros de produtos, fornecedores e lotes para vincular os registros.",
-  Produtos: "Cadastre o nome, o SKU e a unidade de medida. O SKU identifica o produto no catálogo e pode ser usado em vários lotes. Você pode cadastrar produtos e fornecedores em qualquer ordem.",
-  Fornecedores: "Cadastre a empresa que fornece o produto. Ao criar o lote, selecione o fornecedor daquela remessa para que a origem apareça no passaporte. Se já estiver cadastrado, siga para Lotes.",
-  Lotes: "Selecione o produto e o fornecedor da mesma empresa. Informe o código do lote, a data de fabricação e a quantidade inicial. Depois de salvar, use Ver passaporte para consultar a ficha pública ou abra a jornada para registrar movimentações.",
-  Movimentações: "Registre cada evento conforme ele acontecer, como armazenamento, expedição ou recebimento. Selecione o lote, informe quando e onde aconteceu e marque o ponto no mapa quando houver coordenadas. Você pode voltar a esta etapa sempre que houver um novo evento.",
-  Ocorrências: "Abra esta área quando precisar consultar ou registrar um desvio, como avaria ou falha de qualidade. Selecione o lote, informe o que houve e registre a resolução após o tratamento. A gravidade alta ou crítica pode acionar bloqueio automático.",
+  Empresas: t("Use uma empresa existente ou cadastre a organização responsável pela operação. Selecione a mesma empresa nos cadastros de produtos, fornecedores e lotes para vincular os registros."),
+  Produtos: t("Cadastre o nome, o SKU e a unidade de medida. O SKU identifica o produto no catálogo e pode ser usado em vários lotes. Você pode cadastrar produtos e fornecedores em qualquer ordem."),
+  Fornecedores: t("Cadastre a empresa que fornece o produto. Ao criar o lote, selecione o fornecedor daquela remessa para que a origem apareça no passaporte. Se já estiver cadastrado, siga para Lotes."),
+  Lotes: t("Selecione o produto e o fornecedor da mesma empresa. Informe o código do lote, a data de fabricação e a quantidade inicial. Depois de salvar, use Ver passaporte para consultar a ficha pública ou abra a jornada para registrar movimentações."),
+  Movimentações: t("Registre cada evento conforme ele acontecer, como armazenamento, expedição ou recebimento. Selecione o lote, informe quando e onde aconteceu e marque o ponto no mapa quando houver coordenadas. Você pode voltar a esta etapa sempre que houver um novo evento."),
+  Ocorrências: t("Abra esta área quando precisar consultar ou registrar um desvio, como avaria ou falha de qualidade. Selecione o lote, informe o que houve e registre a resolução após o tratamento. A gravidade alta ou crítica pode acionar bloqueio automático."),
 };
 
 const areaGoals: Record<Area, string> = {
-  Empresas: "Defina quem opera",
-  Produtos: "Identifique o que será rastreado",
-  Fornecedores: "Registre de onde vem",
-  Lotes: "Vincule produto e fornecedor",
-  Movimentações: "Registre o caminho do lote",
-  Ocorrências: "Trate desvios e libere o lote",
+  Empresas: t("Defina quem opera"),
+  Produtos: t("Identifique o que será rastreado"),
+  Fornecedores: t("Registre de onde vem"),
+  Lotes: t("Vincule produto e fornecedor"),
+  Movimentações: t("Registre o caminho do lote"),
+  Ocorrências: t("Trate desvios e libere o lote"),
 };
 type CompanyStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED";
 
@@ -100,9 +101,9 @@ const initialForm: CompanyForm = {
 };
 
 const statusLabels: Record<CompanyStatus, string> = {
-  ACTIVE: "Ativa",
-  INACTIVE: "Inativa",
-  SUSPENDED: "Suspensa",
+  ACTIVE: t("Ativa"),
+  INACTIVE: t("Inativa"),
+  SUSPENDED: t("Suspensa"),
 };
 
 function getPassportIdFromPath() {
@@ -145,14 +146,14 @@ function App() {
       const response = await apiFetch("/api/companies");
 
       if (!response.ok) {
-        throw new Error("Não foi possível carregar as empresas");
+        throw new Error(t("Não foi possível carregar as empresas"));
       }
 
       const data: Company[] = await response.json();
       setCompanies(data);
     } catch {
       setCompaniesError(
-        "Não foi possível consultar as empresas. Verifique se a API está ligada.",
+        t("Não foi possível consultar as empresas. Verifique se a API está ligada."),
       );
     } finally {
       setLoadingCompanies(false);
@@ -177,11 +178,11 @@ function App() {
         signal: AbortSignal.timeout(30_000),
       });
       if (response.status === 401) {
-        throw new Error("Chave inválida ou acesso administrativo indisponível.");
+        throw new Error(t("Chave inválida ou acesso administrativo indisponível."));
       }
       const data: unknown = response.ok ? await response.json() : null;
       if (!Array.isArray(data)) {
-        throw new Error("Não foi possível verificar o acesso. O servidor pode estar iniciando.");
+        throw new Error(t("Não foi possível verificar o acesso. O servidor pode estar iniciando."));
       }
       setCompanies(data);
       setPortfolioEditor(token);
@@ -192,8 +193,8 @@ function App() {
     } catch (error) {
       setAdminToken("");
       setAdminError(error instanceof DOMException && error.name === "TimeoutError"
-        ? "O servidor está demorando. Tente novamente em instantes."
-        : error instanceof Error ? error.message : "Falha ao acessar o painel.");
+        ? t("O servidor está demorando. Tente novamente em instantes.")
+        : error instanceof Error ? error.message : t("Falha ao acessar o painel."));
     } finally {
       setSigningIn(false);
     }
@@ -246,7 +247,7 @@ function App() {
 
       if (!response.ok) {
         throw new Error(
-          responseData?.message ?? "Não foi possível cadastrar a empresa",
+          responseData?.message ?? t("Não foi possível cadastrar a empresa"),
         );
       }
 
@@ -260,7 +261,7 @@ function App() {
       setForm(initialForm);
       setFeedback({
         type: "success",
-        message: "Empresa cadastrada com sucesso.",
+        message: t("Empresa cadastrada com sucesso."),
       });
     } catch (error) {
       setFeedback({
@@ -268,7 +269,7 @@ function App() {
         message:
           error instanceof Error
             ? error.message
-            : "Não foi possível cadastrar a empresa.",
+            : t("Não foi possível cadastrar a empresa."),
       });
     } finally {
       setSubmitting(false);
@@ -283,7 +284,7 @@ function App() {
   }
 
   function formatDate(date: string) {
-    return new Intl.DateTimeFormat("pt-BR", {
+    return new Intl.DateTimeFormat(locale, {
       dateStyle: "short",
       timeStyle: "short",
     }).format(new Date(date));
@@ -321,7 +322,7 @@ function App() {
   if (shippingId) return <PublicShippingPassport key={shippingId} id={shippingId} />;
 
   if (isWorkshop && !new URLSearchParams(window.location.search).has("classico")) {
-    return <Operations admin={false} guided={guided} onExit={() => localPreview ? window.location.assign("#inicio") : window.location.assign("/")} />;
+    return <Operations admin={false} guided={guided} onExit={() => localPreview ? window.location.assign("#inicio") : window.location.assign(languageHref("/"))} />;
   }
   if (manageSimulation) {
     return <Operations admin onExit={leaveDashboard} onClassic={() => { setManageSimulation(false); switchPortfolioMode(true); }} />;
@@ -334,20 +335,20 @@ function App() {
     }}>
       <dialog id="admin-access" ref={adminDialog} className="trace-admin-dialog" aria-labelledby="admin-title"
         onCancel={(event) => { if (signingIn) event.preventDefault(); }}>
-        <h2 id="admin-title">Acesso administrativo</h2>
+        <h2 id="admin-title">{t("Acesso administrativo")}</h2>
         {localPreview ? <div className="trace-admin-form">
-          <p>O painel administrativo conecta à API na versão hospedada. Nesta prévia local, use o ambiente de teste para experimentar os envios.</p>
-          <button className="secondary-button" type="button" onClick={() => adminDialog.current?.close()}>Voltar</button>
+          <p>{t("O painel administrativo conecta à API na versão hospedada. Nesta prévia local, use o ambiente de teste para experimentar os envios.")}</p>
+          <button className="secondary-button" type="button" onClick={() => adminDialog.current?.close()}>{t("Voltar")}</button>
         </div> : <form className="trace-admin-form" onSubmit={handleAdminAccess}>
-          <label htmlFor="admin-token">Chave administrativa</label>
+          <label htmlFor="admin-token">{t("Chave administrativa")}</label>
           <input id="admin-token" name="adminToken" type="password" autoComplete="off" required />
           <FeedbackToast message={adminError} tone="error" />
           <div className="trace-admin-actions">
             <button className="primary-button" type="submit" disabled={signingIn}>
-              {signingIn ? "Conectando…" : "Entrar"}
+              {signingIn ? t("Conectando…") : t("Entrar")}
             </button>
             <button className="secondary-button" type="button" disabled={signingIn}
-              onClick={() => adminDialog.current?.close()}>Voltar</button>
+              onClick={() => adminDialog.current?.close()}>{t("Voltar")}</button>
           </div>
         </form>}
       </dialog>
@@ -367,19 +368,18 @@ function App() {
 
         <div className="header__actions">
           {view === "dashboard" && !showAudit && <button className="secondary-button" type="button"
-            onClick={() => setShowAudit(true)}>Histórico de alterações</button>}
+            onClick={() => setShowAudit(true)}>{t("Histórico de alterações")}</button>}
           {view === "dashboard" && !isWorkshop && <button className="secondary-button" type="button"
             disabled={loadingCompanies} onClick={() => { if (portfolioMode) switchPortfolioMode(false); else setManageSimulation(true); }}>
-            {portfolioMode ? "Voltar à base administrativa" : "Demonstração do portfólio"}
+            {portfolioMode ? t("Voltar à base administrativa") : t("Demonstração do portfólio")}
           </button>}
-          {isWorkshop ? <a className="secondary-button" href="/">Voltar ao TracePass</a> : view === "dashboard" && (
+          {isWorkshop ? <a className="secondary-button" href={languageHref("/")}>{t("Voltar ao TracePass")}</a> : view === "dashboard" && (
             <button
               className="secondary-button"
               type="button"
               onClick={leaveDashboard}
             >
-              Sair do painel
-            </button>
+              {t("Sair do painel")}</button>
           )}
 
         </div>
@@ -389,39 +389,39 @@ function App() {
           {showAudit ? <RecordAudit onClose={() => setShowAudit(false)} /> : <>
           {portfolioMode && <section className="workspace-intro">
             <div>
-              <h1>Demonstração do portfólio</h1>
-              <p>Use dados fictícios. Os cadastros salvos aqui ficam disponíveis aos visitantes.</p>
+              <h1>{t("Demonstração do portfólio")}</h1>
+              <p>{t("Use dados fictícios. Os cadastros salvos aqui ficam disponíveis aos visitantes.")}</p>
             </div>
             <PassportPicker newTab />
           </section>}
           <header className="workspace-intro">
             <div>
-              <h1>{isWorkshop ? "Demonstração interativa" : portfolioMode ? "Cadastros da demonstração" : "Painel de rastreabilidade"}</h1>
+              <h1>{isWorkshop ? t("Demonstração interativa") : portfolioMode ? t("Cadastros da demonstração") : t("Painel de rastreabilidade")}</h1>
               <p>{isWorkshop
-                ? "Experimente o fluxo completo com dados fictícios. As alterações duram até você sair ou recarregar."
-                : "Cadastre, acompanhe e compartilhe os registros dos seus lotes."}</p>
+                ? t("Experimente o fluxo completo com dados fictícios. As alterações duram até você sair ou recarregar.")
+                : t("Cadastre, acompanhe e compartilhe os registros dos seus lotes.")}</p>
             </div>
             {isWorkshop && <PassportPicker />}
           </header>
           {isWorkshop && (
             <details className="workspace-quickstart">
-              <summary>Como testar com o lote pronto</summary>
+              <summary>{t("Como testar com o lote pronto")}</summary>
               <DemoGuide />
             </details>
           )}
           <section className="workspace-flow" aria-labelledby="workspace-flow-title">
             <div className="workspace-flow__heading">
-              <h2 id="workspace-flow-title">Fluxo de rastreabilidade</h2>
-              <span>{isIncidentArea ? "Tratamento de desvios" : `Etapa ${step + 1} de ${workflowSteps.length}`}</span>
+              <h2 id="workspace-flow-title">{t("Fluxo de rastreabilidade")}</h2>
+              <span>{isIncidentArea ? t("Tratamento de desvios") : msg`Etapa ${step + 1} de ${workflowSteps.length}`}</span>
             </div>
-            <nav aria-label="Etapas da rastreabilidade">
+            <nav aria-label={t("Etapas da rastreabilidade")}>
               <ol className="workspace-steps">
                 {workflowSteps.map((item, index) => (
                   <li key={item}>
                     <button type="button" aria-current={area === item ? "step" : undefined}
                       onClick={() => goToArea(item)}>
                       <span className="workspace-step-number" aria-hidden="true">{index + 1}</span>
-                      <strong>{item}</strong>
+                      <strong>{t(item)}</strong>
                     </button>
                   </li>
                 ))}
@@ -433,33 +433,31 @@ function App() {
                 {previousArea && <button className="secondary-button" type="button"
                   onClick={() => goToArea(previousArea)}>← {previousArea}</button>}
                 {nextArea && <button className="primary-button" type="button"
-                  onClick={() => goToArea(nextArea)}>Próxima: {nextArea} →</button>}
+                  onClick={() => goToArea(nextArea)}>{t("Próxima: ")}{nextArea} →</button>}
                 {isIncidentArea && <button className="secondary-button" type="button"
-                  onClick={() => goToArea("Lotes")}>← Voltar aos lotes</button>}
+                  onClick={() => goToArea("Lotes")}>{t("← Voltar aos lotes")}</button>}
               </div>
             </div>
             <div className="workspace-flow__exception">
-              <p>Registre uma ocorrência se houver um desvio no lote.</p>
+              <p>{t("Registre uma ocorrência se houver um desvio no lote.")}</p>
               <button className="secondary-button" type="button" aria-current={isIncidentArea ? "true" : undefined}
-                onClick={() => setArea("Ocorrências")}>Ocorrências <span>Opcional</span></button>
+                onClick={() => setArea("Ocorrências")}>{t("Ocorrências ")}<span>{t("Opcional")}</span></button>
             </div>
           </section>
           {companiesError && (
             <>
               <FeedbackToast message={companiesError} tone="error" />
-              <button type="button" className="secondary-button" onClick={() => void loadCompanies()}>Tentar novamente</button>
+              <button type="button" className="secondary-button" onClick={() => void loadCompanies()}>{t("Tentar novamente")}</button>
             </>
           )}
-          {loadingCompanies && area !== "Empresas" && <p role="status">Carregando empresas…</p>}
+          {loadingCompanies && area !== "Empresas" && <p role="status">{t("Carregando empresas…")}</p>}
           {area === "Empresas" && <>
           <div className="dashboard__heading">
             <div>
-              <p className="dashboard__eyebrow">PAINEL ADMINISTRATIVO</p>
-              <h2>Empresas conectadas</h2>
+              <p className="dashboard__eyebrow">{t("PAINEL ADMINISTRATIVO")}</p>
+              <h2>{t("Empresas conectadas")}</h2>
               <p>
-                Gerencie as organizações que utilizam a infraestrutura do
-                TracePass.
-              </p>
+                {t("Gerencie as organizações que utilizam a infraestrutura do TracePass.")}</p>
             </div>
 
             <button
@@ -467,27 +465,26 @@ function App() {
               type="button"
               onClick={() => void loadCompanies()}
             >
-              Atualizar dados
-            </button>
+              {t("Atualizar dados")}</button>
           </div>
 
           <section className="metrics">
             <article className="metric-card">
-              <span>Total de empresas</span>
+              <span>{t("Total de empresas")}</span>
               <strong>{companies.length}</strong>
-              <p>Organizações cadastradas</p>
+              <p>{t("Organizações cadastradas")}</p>
             </article>
 
             <article className="metric-card">
-              <span>Empresas ativas</span>
+              <span>{t("Empresas ativas")}</span>
               <strong>{activeCompanies}</strong>
-              <p>Operando normalmente</p>
+              <p>{t("Operando normalmente")}</p>
             </article>
 
             <article className="metric-card">
-              <span>Exigem atenção</span>
+              <span>{t("Exigem atenção")}</span>
               <strong data-metric-tone={attentionCompanies > 0 ? "attention" : undefined}>{attentionCompanies}</strong>
-              <p>Inativas ou suspensas</p>
+              <p>{t("Inativas ou suspensas")}</p>
             </article>
           </section>
 
@@ -495,49 +492,46 @@ function App() {
             <article className="panel form-panel">
               <div className="panel__header">
                 <div>
-                  <span>NOVO CADASTRO</span>
-                  <h3>Adicionar empresa</h3>
+                  <span>{t("NOVO CADASTRO")}</span>
+                  <h3>{t("Adicionar empresa")}</h3>
                 </div>
               </div>
 
               <form onSubmit={handleCreateCompany}>
                 <label>
-                  Razão social
-                  <input
+                  {t("Razão social")}<input
                     type="text"
                     value={form.legalName}
                     onChange={(event) =>
                       updateForm("legalName", event.target.value)
                     }
-                    placeholder="Ex.: Empresa Tecnologia Ltda"
+                    placeholder={t("Ex.: Empresa Tecnologia Ltda")}
                     maxLength={160}
                     required
                   />
                 </label>
 
                 <label>
-                  Nome fantasia
-                  <input
+                  {t("Nome fantasia")}<input
                     type="text"
                     value={form.tradeName}
                     onChange={(event) =>
                       updateForm("tradeName", event.target.value)
                     }
-                    placeholder="Ex.: Empresa Tech"
+                    placeholder={t("Ex.: Empresa Tech")}
                     maxLength={120}
                     required
                   />
                 </label>
 
                 <label>
-                  Documento
-                  <input
+                  {t("Documento")}<input
                     type="text"
                     value={form.taxId}
                     onChange={(event) =>
                       updateForm("taxId", event.target.value)
                     }
-                    placeholder="Ex.: 00.000.000/0001-00"
+                    placeholder={t("Ex.: 00.000.000/0001-00")}
                     maxLength={32}
                     required
                   />
@@ -548,7 +542,7 @@ function App() {
                   type="submit"
                   disabled={submitting}
                 >
-                  {submitting ? "Cadastrando..." : "Cadastrar empresa"}
+                  {submitting ? t("Cadastrando...") : t("Cadastrar empresa")}
                 </button>
 
                 {feedback && <FeedbackToast message={feedback.message} tone={feedback.type} />}
@@ -558,23 +552,22 @@ function App() {
             <article className="panel companies-panel">
               <div className="panel__header">
                 <div>
-                  <span>BASE EMPRESARIAL</span>
-                  <h3>Empresas cadastradas</h3>
+                  <span>{t("BASE EMPRESARIAL")}</span>
+                  <h3>{t("Empresas cadastradas")}</h3>
                 </div>
 
                 <strong>{companies.length}</strong>
               </div>
 
               {loadingCompanies && (
-                <p className="empty-message">Carregando empresas...</p>
+                <p className="empty-message">{t("Carregando empresas...")}</p>
               )}
 
               {!loadingCompanies &&
                 !companiesError &&
                 companies.length === 0 && (
                   <p className="empty-message">
-                    Nenhuma empresa cadastrada.
-                  </p>
+                    {t("Nenhuma empresa cadastrada.")}</p>
                 )}
 
               {!loadingCompanies && !companiesError && (
@@ -589,12 +582,12 @@ function App() {
                         <h4>{company.tradeName}</h4>
                         <p>{company.legalName}</p>
                         <small>
-                          Cadastrada em {formatDate(company.createdAt)}
+                          {t("Cadastrada em ")}{formatDate(company.createdAt)}
                         </small>
                       </div>
 
                       <div className="company-item__document">
-                        <span>DOCUMENTO</span>
+                        <span>{t("DOCUMENTO")}</span>
                         <strong>{company.taxId}</strong>
                       </div>
 

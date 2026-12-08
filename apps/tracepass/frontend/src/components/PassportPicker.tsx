@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useId, useState } from "react";
 import { demoPath } from "../demoPassport";
 import { listPublishedPassports, publishedPassportPath, type PublishedPassport } from "../services/portfolioDemo";
@@ -28,11 +29,10 @@ export default function PassportPicker({ newTab = false }: { newTab?: boolean })
   return (
     <div className="passport-picker">
       <label htmlFor={id}>
-        Produto e lote
-        <select id={id} value={selectedId} disabled={!passports.length}
+        {t("Produto e lote")}<select id={id} value={selectedId} disabled={!passports.length}
           onChange={(event) => setSelectedId(event.target.value)}>
           {!passports.length && <option value="">
-            {catalog === "loading" ? "Carregando passaportes…" : catalog === "ready" ? "Nenhum lote publicado" : "Catálogo temporariamente indisponível"}
+            {catalog === "loading" ? t("Carregando passaportes…") : catalog === "ready" ? t("Nenhum lote publicado") : t("Catálogo temporariamente indisponível")}
           </option>}
           {passports.map(({ id: passportId, product, code }) =>
             <option value={passportId} key={passportId}>{product} · {code}</option>)}
@@ -41,10 +41,10 @@ export default function PassportPicker({ newTab = false }: { newTab?: boolean })
       {(selected || catalog === "unavailable") && <a className="landing-passport-link"
         href={selected ? publishedPassportPath(selected.id) : demoPath}
         target={newTab ? "_blank" : undefined} rel={newTab ? "noreferrer" : undefined}>
-        {selected ? "Ver Passaporte" : "Ver passaporte em destaque"}
+        {selected ? t("Ver Passaporte") : t("Ver passaporte em destaque")}
       </a>}
       {catalog === "unavailable" && <button className="secondary-button" type="button"
-        onClick={() => { setCatalog("loading"); setAttempt((value) => value + 1); }}>Recarregar lotes</button>}
+        onClick={() => { setCatalog("loading"); setAttempt((value) => value + 1); }}>{t("Recarregar lotes")}</button>}
     </div>
   );
 }

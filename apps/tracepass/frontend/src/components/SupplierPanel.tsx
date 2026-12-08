@@ -1,3 +1,4 @@
+import { locale, t } from "../i18n";
 import { FeedbackToast } from "./Notifications";
 import SelectionContext from "./SelectionContext";
 import RecordActions from "./RecordActions";
@@ -66,9 +67,9 @@ const supplierStatusLabels: Record<
   SupplierStatus,
   string
 > = {
-  ACTIVE: "Ativo",
-  INACTIVE: "Inativo",
-  SUSPENDED: "Suspenso",
+  ACTIVE: t("Ativo"),
+  INACTIVE: t("Inativo"),
+  SUSPENDED: t("Suspenso"),
 };
 
 function SupplierPanel({
@@ -135,7 +136,7 @@ function SupplierPanel({
         setSuppliers([]);
         setMessageType("error");
         setMessage(
-          "Não foi possível carregar os fornecedores.",
+          t("Não foi possível carregar os fornecedores."),
         );
       } finally {
         setLoading(false);
@@ -156,7 +157,7 @@ function SupplierPanel({
     if (!selectedCompanyId) {
       setMessageType("error");
       setMessage(
-        "Selecione uma empresa.",
+        t("Selecione uma empresa."),
       );
       return;
     }
@@ -194,7 +195,7 @@ function SupplierPanel({
       if (!response.ok) {
         throw new Error(
           responseData?.message ??
-            "Não foi possível cadastrar o fornecedor.",
+            t("Não foi possível cadastrar o fornecedor."),
         );
       }
 
@@ -203,7 +204,7 @@ function SupplierPanel({
           .sort((first, second) =>
             first.tradeName.localeCompare(
               second.tradeName,
-              "pt-BR",
+              locale,
             ),
           ),
       );
@@ -211,14 +212,14 @@ function SupplierPanel({
       setForm(initialSupplierForm);
       setMessageType("success");
       setMessage(
-        "Fornecedor cadastrado com sucesso.",
+        t("Fornecedor cadastrado com sucesso."),
       );
     } catch (error) {
       setMessageType("error");
       setMessage(
         error instanceof Error
           ? error.message
-          : "Não foi possível cadastrar o fornecedor.",
+          : t("Não foi possível cadastrar o fornecedor."),
       );
     } finally {
       setSubmitting(false);
@@ -256,18 +257,15 @@ function SupplierPanel({
     <section className="supplier-module">
       <div className="supplier-module__heading">
         <div>
-          <p>REDE DE PROCEDÊNCIA</p>
-          <h2>Fornecedores conectados</h2>
+          <p>{t("REDE DE PROCEDÊNCIA")}</p>
+          <h2>{t("Fornecedores conectados")}</h2>
           <span>
-            Registre a origem dos lotes e
-            mantenha os parceiros centralizados.
-          </span>
+            {t("Registre a origem dos lotes e mantenha os parceiros centralizados.")}</span>
         </div>
 
-        <SelectionContext title="Empresa dos fornecedores" hint={companies.length === 0 ? "Cadastre uma empresa na etapa Empresas para continuar." : "Os fornecedores cadastrados e a lista abaixo pertencem à empresa exibida."}>
+        <SelectionContext title={t("Empresa dos fornecedores")} hint={companies.length === 0 ? t("Cadastre uma empresa na etapa Empresas para continuar.") : t("Os fornecedores cadastrados e a lista abaixo pertencem à empresa exibida.")}>
           <label>
-            Empresa
-            <select
+            {t("Empresa")}<select
               value={selectedCompanyId}
               disabled={companies.length === 0}
               onChange={(event) => {
@@ -279,8 +277,7 @@ function SupplierPanel({
             >
               {companies.length === 0 && (
                 <option value="">
-                  Nenhuma empresa cadastrada
-                </option>
+                  {t("Nenhuma empresa cadastrada")}</option>
               )}
 
               {companies.map((company) => (
@@ -298,21 +295,21 @@ function SupplierPanel({
 
       <section className="supplier-metrics">
         <article>
-          <span>Total de fornecedores</span>
+          <span>{t("Total de fornecedores")}</span>
           <strong>{suppliers.length}</strong>
-          <p>Parceiros cadastrados</p>
+          <p>{t("Parceiros cadastrados")}</p>
         </article>
 
         <article>
-          <span>Fornecedores ativos</span>
+          <span>{t("Fornecedores ativos")}</span>
           <strong>{activeSuppliers}</strong>
-          <p>Disponíveis para novos lotes</p>
+          <p>{t("Disponíveis para novos lotes")}</p>
         </article>
 
         <article>
-          <span>Regiões de origem</span>
+          <span>{t("Regiões de origem")}</span>
           <strong>{supplierLocations}</strong>
-          <p>Localizações registradas</p>
+          <p>{t("Localizações registradas")}</p>
         </article>
       </section>
 
@@ -320,15 +317,14 @@ function SupplierPanel({
         <article className="panel supplier-form-panel">
           <div className="panel__header">
             <div>
-              <span>NOVO PARCEIRO</span>
-              <h3>Cadastrar fornecedor</h3>
+              <span>{t("NOVO PARCEIRO")}</span>
+              <h3>{t("Cadastrar fornecedor")}</h3>
             </div>
           </div>
 
           <form onSubmit={handleSubmit}>
             <label>
-              Razão social
-              <input
+              {t("Razão social")}<input
                 value={form.legalName}
                 onChange={(event) =>
                   updateForm(
@@ -336,15 +332,14 @@ function SupplierPanel({
                     event.target.value,
                   )
                 }
-                placeholder="Ex.: Componentes Industriais Ltda"
+                placeholder={t("Ex.: Componentes Industriais Ltda")}
                 maxLength={160}
                 required
               />
             </label>
 
             <label>
-              Nome fantasia
-              <input
+              {t("Nome fantasia")}<input
                 value={form.tradeName}
                 onChange={(event) =>
                   updateForm(
@@ -352,15 +347,14 @@ function SupplierPanel({
                     event.target.value,
                   )
                 }
-                placeholder="Ex.: Componentes Tech"
+                placeholder={t("Ex.: Componentes Tech")}
                 maxLength={120}
                 required
               />
             </label>
 
             <label>
-              Documento
-              <input
+              {t("Documento")}<input
                 value={form.taxId}
                 onChange={(event) =>
                   updateForm(
@@ -368,15 +362,14 @@ function SupplierPanel({
                     event.target.value,
                   )
                 }
-                placeholder="Ex.: 00.000.000/0001-00"
+                placeholder={t("Ex.: 00.000.000/0001-00")}
                 maxLength={32}
               />
             </label>
 
             <div className="supplier-form__row">
               <label>
-                E-mail
-                <input
+                {t("E-mail")}<input
                   type="email"
                   value={form.email}
                   onChange={(event) =>
@@ -385,14 +378,13 @@ function SupplierPanel({
                       event.target.value,
                     )
                   }
-                  placeholder="contato@empresa.com"
+                  placeholder={t("contato@empresa.com")}
                   maxLength={160}
                 />
               </label>
 
               <label>
-                Telefone
-                <input
+                {t("Telefone")}<input
                   value={form.phone}
                   onChange={(event) =>
                     updateForm(
@@ -408,8 +400,7 @@ function SupplierPanel({
 
             <div className="supplier-form__row">
               <label>
-                Cidade
-                <input
+                {t("Cidade")}<input
                   value={form.city}
                   onChange={(event) =>
                     updateForm(
@@ -417,14 +408,13 @@ function SupplierPanel({
                       event.target.value,
                     )
                   }
-                  placeholder="Ex.: Joinville"
+                  placeholder={t("Ex.: Joinville")}
                   maxLength={120}
                 />
               </label>
 
               <label>
-                Estado
-                <input
+                {t("Estado")}<input
                   value={form.state}
                   onChange={(event) =>
                     updateForm(
@@ -432,15 +422,14 @@ function SupplierPanel({
                       event.target.value,
                     )
                   }
-                  placeholder="Ex.: Santa Catarina"
+                  placeholder={t("Ex.: Santa Catarina")}
                   maxLength={80}
                 />
               </label>
             </div>
 
             <label>
-              País
-              <input
+              {t("País")}<input
                 value={form.country}
                 onChange={(event) =>
                   updateForm(
@@ -448,7 +437,7 @@ function SupplierPanel({
                     event.target.value,
                   )
                 }
-                placeholder="Ex.: Brasil"
+                placeholder={t("Ex.: Brasil")}
                 maxLength={80}
               />
             </label>
@@ -462,8 +451,8 @@ function SupplierPanel({
               }
             >
               {submitting
-                ? "Cadastrando..."
-                : "Cadastrar fornecedor"}
+                ? t("Cadastrando...")
+                : t("Cadastrar fornecedor")}
             </button>
 
             <FeedbackToast message={message} tone={messageType} />
@@ -473,8 +462,8 @@ function SupplierPanel({
         <article className="panel supplier-list-panel">
           <div className="panel__header">
             <div>
-              <span>BASE DE ORIGEM</span>
-              <h3>Parceiros cadastrados</h3>
+              <span>{t("BASE DE ORIGEM")}</span>
+              <h3>{t("Parceiros cadastrados")}</h3>
             </div>
 
             <strong>{suppliers.length}</strong>
@@ -482,16 +471,13 @@ function SupplierPanel({
 
           {loading && (
             <p className="empty-message">
-              Carregando fornecedores...
-            </p>
+              {t("Carregando fornecedores...")}</p>
           )}
 
           {!loading &&
             suppliers.length === 0 && (
               <p className="empty-message">
-                Nenhum fornecedor cadastrado
-                nesta empresa.
-              </p>
+                {t("Nenhum fornecedor cadastrado nesta empresa.")}</p>
             )}
 
           {!loading && (
@@ -526,16 +512,14 @@ function SupplierPanel({
 
                   <div className="supplier-item__details">
                     <span>
-                      Documento
-                      <strong>
+                      {t("Documento")}<strong>
                         {supplier.taxId ??
-                          "Não informado"}
+                          t("Não informado")}
                       </strong>
                     </span>
 
                     <span>
-                      Localização
-                      <strong>
+                      {t("Localização")}<strong>
                         {supplier.city &&
                         supplier.state
                           ? `${supplier.city}, ${supplier.state}`
@@ -544,24 +528,20 @@ function SupplierPanel({
                     </span>
 
                     <span>
-                      Contato
-                      <strong>
+                      {t("Contato")}<strong>
                         {supplier.email ??
                           supplier.phone ??
-                          "Não informado"}
+                          t("Não informado")}
                       </strong>
                     </span>
                   </div>
 
                   <div className="supplier-item__footer">
                     <span>
-                      ORIGEM EMPRESARIAL VERIFICADA
-                    </span>
+                      {t("ORIGEM EMPRESARIAL VERIFICADA")}</span>
 
                     <small>
-                      Disponível para associação
-                      aos lotes
-                    </small>
+                      {t("Disponível para associação aos lotes")}</small>
                   </div>
                   <RecordActions entity="suppliers" record={supplier} name={supplier.tradeName}
                     editPath={`/api/companies/${selectedCompanyId}/suppliers/${supplier.id}`}

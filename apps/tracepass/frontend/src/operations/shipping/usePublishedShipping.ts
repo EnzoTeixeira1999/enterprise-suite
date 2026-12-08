@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { useEffect, useState } from "react";
 import { readPublishedShipment } from "../../services/portfolioDemo";
 import { publicShippingPath } from "./shippingData";
@@ -20,9 +21,9 @@ export function usePublishedShipping(id?: string, revision?: number, enabled = t
     return () => controller.abort();
   }, [id, hosted, enabled, revision]);
 
-  const availability = sessionOnly ? "Passaporte desta sessão de teste. A consulta pública requer uma remessa publicada."
-    : !hosted ? "QR disponível na versão hospedada após a publicação."
-    : !checked ? "Verificando publicação…" : publication?.error ? "Consulta à publicação indisponível."
-      : "Disponível quando o envio estiver publicado.";
+  const availability = sessionOnly ? t("Passaporte desta sessão de teste. A consulta pública requer uma remessa publicada.")
+    : !hosted ? t("QR disponível na versão hospedada após a publicação.")
+    : !checked ? t("Verificando publicação…") : publication?.error ? t("Consulta à publicação indisponível.")
+      : t("Disponível quando o envio estiver publicado.");
   return { publishedUrl, availability };
 }

@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import PartyIcon from "../operations/parties/PartyIcon";
@@ -48,7 +49,7 @@ export function Notifications({ children }: { children: ReactNode }) {
     {alert && createPortal(<div ref={popup} className="trace-toast" popover="manual" data-tone={alert.tone}
       role={alert.tone === "error" ? "alert" : "status"} aria-atomic="true">
       <span className="trace-toast-icon"><PartyIcon name={icons[alert.tone]} /></span>
-      <p>{alert.message}</p>
+      <p>{t(alert.message)}</p>
       <span key={alert.id} className="trace-toast-timer" aria-hidden="true" />
     </div>, host)}
   </NotificationContext.Provider>;

@@ -1,8 +1,9 @@
+import { t } from "../i18n";
 import { useState, type FormEvent } from "react";
 import type { Workspace } from "../services/demoWorkspace";
-import { dateTime, nextShipmentAction, saveShipment, shipmentProgress, type Shipment, type Stop } from "./model";
+import { dateTime, shipmentActionLabel, nextShipmentAction, saveShipment, shipmentProgress, type Shipment, type Stop } from "./model";
 
-const labels = ["Planejamento", "Separação", "Embalagem", "Expedição", "Transporte", "Recebimento"];
+const labels = [t("Planejamento"), t("Separação"), t("Embalagem"), t("Expedição"), t("Transporte"), t("Recebimento")];
 const pointLabel = (stop: Stop) => stop.kind === "customs" ? "Aduana"
   : stop.kind === "delivery" ? "Saída para entrega" : "Transferência";
 
@@ -22,11 +23,11 @@ export default function ShipmentGuide({ shipment, saving, compact = false, onSav
   const title = nextShipmentAction(shipment);
   const instructions = [
     "",
-    "Separe a quantidade indicada do lote de fabricação e confira o código e a validade.",
-    "Confira os volumes e aplique a identificação do envio antes de liberar para coleta.",
-    "Registre a data e hora em que a carga saiu da origem ou foi entregue à transportadora.",
-    pendingStop ? "Confirme a passagem por " + pendingStop.name + " quando ela ocorrer." : "",
-    "Confira a quantidade e a integridade da carga no destino. Em caso de divergência, registre uma ocorrência.",
+    t("Separe a quantidade indicada do lote de fabricação e confira o código e a validade."),
+    t("Confira os volumes e aplique a identificação do envio antes de liberar para coleta."),
+    t("Registre a data e hora em que a carga saiu da origem ou foi entregue à transportadora."),
+    pendingStop ? t("Confirme a passagem por ") + t(pendingStop.name) + t(" quando ela ocorrer.") : "",
+    t("Confira a quantidade e a integridade da carga no destino. Em caso de divergência, registre uma ocorrência."),
   ];
 
   async function confirm(event: FormEvent<HTMLFormElement>) {
@@ -35,7 +36,7 @@ export default function ShipmentGuide({ shipment, saving, compact = false, onSav
     await onSave((next) => {
       const item = next.shipments?.find((record) => record.id === shipment.id);
       if (!item || JSON.stringify(item) !== JSON.stringify(shipment)) {
-        throw new Error("O envio mudou. Confira a próxima etapa antes de confirmar.");
+        throw new Error(t("O envio mudou. Confira a próxima etapa antes de confirmar."));
       }
       const at = new Date(String(fields.get("time"))).toISOString();
       const workflow = { ...item.workflow };
@@ -60,39 +61,39 @@ export default function ShipmentGuide({ shipment, saving, compact = false, onSav
     const note = String(fields.get("description")).trim();
     if (await onSave((next) => {
       const item = next.shipments?.find((record) => record.id === shipment.id);
-      if (!item || !note) throw new Error("Informe o que ocorreu antes de salvar.");
+      if (!item || !note) throw new Error(t("Informe o que ocorreu antes de salvar."));
       item.history.push({ at: new Date().toISOString(), label: "Ocorrência · " + kind + " — " + note });
     })) setShowIncident(false);
   }
 
   return <section className="ops-card ops-card-body ops-guide" aria-labelledby="ops-guide-title">
-    <h2 id="ops-guide-title">{compact ? "Sua tarefa na demonstração" : "Passo a passo do envio"}</h2>
-    {!compact && <ol className="ops-steps" aria-label="Progresso do envio">
+    <h2 id="ops-guide-title">{compact ? t("Sua tarefa na demonstração") : t("Passo a passo do envio")}</h2>
+    {!compact && <ol className="ops-steps" aria-label={t("Progresso do envio")}>
       {labels.map((label, index) => <li key={label} aria-current={index === current ? "step" : undefined}
         data-step={index < current ? "done" : index === current ? "current" : "pending"}>
         <span>{index + 1}. {label}</span>
-        <small>{times[index] ? dateTime(times[index]!) : index === current ? "Etapa atual"
-          : legacy && index < current ? "Registro anterior" : "Pendente"}</small>
+        <small>{times[index] ? dateTime(times[index]!) : index === current ? t("Etapa atual")
+          : legacy && index < current ? t("Registro anterior") : t("Pendente")}</small>
       </li>)}
     </ol>}
-    {!title ? <p role="status">Envio concluído. Consulte a trajetória e o histórico da remessa.</p>
+    {!title ? <p role="status">{t("Envio concluído. Consulte a trajetória e o histórico da remessa.")}</p>
       : <form className="ops-next-step" key={current + ":" + pendingIndex} onSubmit={confirm}>
-        <div><h3>{title}</h3><p>{instructions[current]}</p></div>
+        <div><h3>{shipmentActionLabel(title)}</h3><p>{instructions[current]}</p></div>
         <div className="ops-fields">
-          <label>Data e hora da operação<input type="datetime-local" name="time" step="1" defaultValue={timestampInput()} required /></label>
-          {!compact && <label>Observação{current === 5 && " ou comprovante (referência)"}<input name="note" maxLength={240} /></label>}
+          <label>{t("Data e hora da operação")}<input type="datetime-local" name="time" step="1" defaultValue={timestampInput()} required /></label>
+          {!compact && <label>{t("Observação")}{current === 5 && t(" ou comprovante (referência)")}<input name="note" maxLength={240} /></label>}
         </div>
-        <button type="submit" className="ops-primary" disabled={saving}>{title}</button>
+        <button type="submit" className="ops-primary" disabled={saving}>{shipmentActionLabel(title)}</button>
       </form>}
-    {!compact && <button type="button" aria-expanded={showIncident} onClick={() => setShowIncident(!showIncident)}>Registrar ocorrência</button>}
+    {!compact && <button type="button" aria-expanded={showIncident} onClick={() => setShowIncident(!showIncident)}>{t("Registrar ocorrência")}</button>}
     {!compact && showIncident && <form className="ops-next-step" onSubmit={addIncident}>
       <div className="ops-fields">
-        <label>Tipo de ocorrência<select name="kind">
-          <option>Atraso</option><option>Avaria</option><option>Recusa</option><option>Tentativa de entrega sem sucesso</option><option>Outro</option>
+        <label>{t("Tipo de ocorrência")}<select name="kind">
+          <option value="Atraso">{t("Atraso")}</option><option value="Avaria">{t("Avaria")}</option><option value="Recusa">{t("Recusa")}</option><option value="Tentativa de entrega sem sucesso">{t("Tentativa de entrega sem sucesso")}</option><option value="Outro">{t("Outro")}</option>
         </select></label>
-        <label>O que aconteceu?<input name="description" required maxLength={240} /></label>
+        <label>{t("O que aconteceu?")}<input name="description" required maxLength={240} /></label>
       </div>
-      <button type="submit" disabled={saving}>Salvar ocorrência</button>
+      <button type="submit" disabled={saving}>{t("Salvar ocorrência")}</button>
     </form>}
   </section>;
 }

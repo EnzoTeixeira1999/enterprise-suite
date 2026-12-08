@@ -1,3 +1,4 @@
+import { locale, msg, t } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { emptyWorkspace, type Workspace } from "../services/demoWorkspace";
 import { useNotify } from "../components/notificationContext";
@@ -12,7 +13,7 @@ function readBackup(content: string): Backup {
   if (!parsed || parsed.format !== format || !Number.isSafeInteger(parsed.revision) || !parsed.workspace
     || requiredCollections.some((key) => !Array.isArray(parsed.workspace?.[key]))
     || collections.some((key) => parsed.workspace?.[key] !== undefined
-      && !Array.isArray(parsed.workspace[key]))) throw new Error("Selecione uma cópia de segurança exportada pelo TracePass.");
+      && !Array.isArray(parsed.workspace[key]))) throw new Error(t("Selecione uma cópia de segurança exportada pelo TracePass."));
   return parsed as Backup;
 }
 
@@ -55,14 +56,14 @@ export default function WorkspaceResetDialog({ workspace, revision, busy, onClos
       const candidate = readBackup(await file.text());
       if (request !== fileSelection.current) return;
       if (action === "reset" && (candidate.revision !== revision || JSON.stringify(candidate.workspace) !== JSON.stringify(workspace))) {
-        throw new Error("A cópia selecionada pertence a outra revisão. Baixe a cópia atual e selecione o novo arquivo.");
+        throw new Error(t("A cópia selecionada pertence a outra revisão. Baixe a cópia atual e selecione o novo arquivo."));
       }
       setBackup(candidate);
-      notify(`Cópia conferida. Revisão ${candidate.revision}.`, "success");
+      notify(msg`Cópia conferida. Revisão ${candidate.revision}.`, "success");
     } catch (cause) {
       if (request !== fileSelection.current) return;
-      notify(cause instanceof SyntaxError ? "O arquivo selecionado não é um JSON válido."
-        : cause instanceof Error ? cause.message : "Não foi possível abrir a cópia.", "error");
+      notify(cause instanceof SyntaxError ? t("O arquivo selecionado não é um JSON válido.")
+        : cause instanceof Error ? cause.message : t("Não foi possível abrir a cópia."), "error");
     }
   }
 
@@ -81,27 +82,25 @@ export default function WorkspaceResetDialog({ workspace, revision, busy, onClos
 
   return <dialog ref={dialog} className="ops-reset-dialog" aria-labelledby="ops-reset-title"
     onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
-    <h2 id="ops-reset-title">Gerenciar base publicada</h2>
-    <p>Esta base tem {count.toLocaleString("pt-BR")} registros, incluindo itens arquivados e entradas de histórico.</p>
+    <h2 id="ops-reset-title">{t("Gerenciar base publicada")}</h2>
+    <p>{t("Esta base tem ")}{count.toLocaleString(locale)} {t("registros, incluindo itens arquivados e entradas de histórico.")}</p>
     <div className="ops-actions">
-      <button type="button" aria-pressed={action === "reset"} disabled={busy} onClick={() => switchAction("reset")}>Limpar base</button>
-      <button type="button" aria-pressed={action === "restore"} disabled={busy} onClick={() => switchAction("restore")}>Restaurar cópia</button>
+      <button type="button" aria-pressed={action === "reset"} disabled={busy} onClick={() => switchAction("reset")}>{t("Limpar base")}</button>
+      <button type="button" aria-pressed={action === "restore"} disabled={busy} onClick={() => switchAction("restore")}>{t("Restaurar cópia")}</button>
     </div>
     <p>{action === "reset"
-      ? "A limpeza remove os cadastros, remessas e o histórico publicado. Os passaportes dessa base saem do ar. Baixe a cópia e selecione o mesmo arquivo para confirmar que ela foi guardada."
-      : "A restauração substitui a base publicada pelo conteúdo da cópia. Baixe uma cópia da base atual se precisar guardá-la."}</p>
-    <div><button type="button" disabled={busy} onClick={download}>Baixar cópia da base atual</button></div>
-    <label>Cópia de segurança
-      <input key={action} type="file" accept=".json,application/json" disabled={busy} onChange={(event) => void selectFile(event.target.files?.[0])} />
+      ? t("A limpeza remove os cadastros, remessas e o histórico publicado. Os passaportes dessa base saem do ar. Baixe a cópia e selecione o mesmo arquivo para confirmar que ela foi guardada.")
+      : t("A restauração substitui a base publicada pelo conteúdo da cópia. Baixe uma cópia da base atual se precisar guardá-la.")}</p>
+    <div><button type="button" disabled={busy} onClick={download}>{t("Baixar cópia da base atual")}</button></div>
+    <label>{t("Cópia de segurança")}<input key={action} type="file" accept=".json,application/json" disabled={busy} onChange={(event) => void selectFile(event.target.files?.[0])} />
     </label>
-    <label>Digite {phrase} para confirmar
-      <input value={confirmation} onChange={(event) => setConfirmation(event.target.value)} disabled={busy} />
+    <label>{t("Digite ")}{phrase} {t("para confirmar")}<input value={confirmation} onChange={(event) => setConfirmation(event.target.value)} disabled={busy} />
     </label>
     <div className="ops-actions">
       <button className="ops-danger" type="button" disabled={!canProceed || busy} onClick={replace}>
-        {action === "reset" ? "Zerar base publicada" : "Restaurar base publicada"}
+        {action === "reset" ? t("Zerar base publicada") : t("Restaurar base publicada")}
       </button>
-      <button type="button" disabled={busy} onClick={onClose}>Cancelar</button>
+      <button type="button" disabled={busy} onClick={onClose}>{t("Cancelar")}</button>
     </div>
   </dialog>;
 }

@@ -1,3 +1,4 @@
+import { msg, t } from "../i18n";
 import { useRef } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 import { getPassportShareUrl } from "../services/passportShare";
@@ -81,29 +82,29 @@ function PassportQrCode({
   return (
     <section className="passport-qr-section">
       <div className="passport-qr-content">
-        <p>ACESSO INSTANTÂNEO</p>
+        <p>{t("ACESSO INSTANTÂNEO")}</p>
 
         <h2>
-          {workspace ? "Acesse o passaporte de teste" : example ? "Compartilhe este exemplo" : "Compartilhe o passaporte"}
+          {workspace ? t("Acesse o passaporte de teste") : example ? t("Compartilhe este exemplo") : t("Compartilhe o passaporte")}
         </h2>
 
         <span>
-          {workspace ? "Os registros de teste ficam neste navegador. Este endereço só encontra o lote onde ele foi cadastrado." : example ? "No site publicado, o QR Code abre este exemplo no navegador do celular." : "Baixe o QR Code para incluir na embalagem ou em um documento. Quem escanear abre este passaporte."}
+          {workspace ? t("Os registros de teste ficam neste navegador. Este endereço só encontra o lote onde ele foi cadastrado.") : example ? t("No site publicado, o QR Code abre este exemplo no navegador do celular.") : t("Baixe o QR Code para incluir na embalagem ou em um documento. Quem escanear abre este passaporte.")}
         </span>
 
         <div className="passport-qr-details">
           <div>
-            <small>PRODUTO</small>
+            <small>{t("PRODUTO")}</small>
             <strong>{productName}</strong>
           </div>
 
           <div>
-            <small>LOTE</small>
+            <small>{t("LOTE")}</small>
             <strong>{batchCode}</strong>
           </div>
 
           <div>
-            <small>ID PÚBLICO</small>
+            <small>{t("ID PÚBLICO")}</small>
             <code>{passportId}</code>
           </div>
         </div>
@@ -120,24 +121,22 @@ function PassportQrCode({
             level="H"
             bgColor="#ffffff"
             fgColor="#141014"
-            title={`Passaporte digital do lote ${batchCode}`}
+            title={msg`Passaporte digital do lote ${batchCode}`}
           />
         </div>
 
         <strong>
-          Escaneie para abrir
-        </strong>
+          {t("Escaneie para abrir")}</strong>
 
         <span>
-          {example || workspace ? "Passaporte demonstrativo do TracePass" : "Documento público emitido pelo TracePass"}
+          {example || workspace ? t("Passaporte demonstrativo do TracePass") : t("Documento público emitido pelo TracePass")}
         </span>
 
         <button
           type="button"
           onClick={downloadQrCode}
         >
-          Baixar QR Code
-        </button>
+          {t("Baixar QR Code")}</button>
       </div>
     </section>
   );

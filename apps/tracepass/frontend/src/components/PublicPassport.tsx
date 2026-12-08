@@ -1,3 +1,4 @@
+import { locale, t } from "../i18n";
 import TracePassMark from "./TracePassMark";
 import { FeedbackToast } from "./Notifications";
 import { useNotify } from "./notificationContext";
@@ -100,49 +101,49 @@ const batchStatusLabels: Record<
   BatchStatus,
   string
 > = {
-  REGISTERED: "Registrado",
-  IN_STORAGE: "Armazenado",
-  IN_TRANSIT: "Em trânsito",
-  BLOCKED: "Bloqueado",
-  COMPLETED: "Concluído",
-  EXPIRED: "Vencido",
+  REGISTERED: t("Registrado"),
+  IN_STORAGE: t("Armazenado"),
+  IN_TRANSIT: t("Em trânsito"),
+  BLOCKED: t("Bloqueado"),
+  COMPLETED: t("Concluído"),
+  EXPIRED: t("Vencido"),
 };
 
 const movementLabels: Record<
   MovementType,
   string
 > = {
-  PRODUCTION: "Produção",
-  STORAGE: "Armazenamento",
-  DISPATCH: "Expedição",
-  IN_TRANSIT: "Em trânsito",
-  RECEIPT: "Recebimento",
-  QUALITY_CHECK: "Inspeção de qualidade",
-  BLOCK: "Bloqueio",
-  RELEASE: "Liberação",
-  ADJUSTMENT: "Ajuste",
-  COMPLETION: "Conclusão",
+  PRODUCTION: t("Produção"),
+  STORAGE: t("Armazenamento"),
+  DISPATCH: t("Expedição"),
+  IN_TRANSIT: t("Em trânsito"),
+  RECEIPT: t("Recebimento"),
+  QUALITY_CHECK: t("Inspeção de qualidade"),
+  BLOCK: t("Bloqueio"),
+  RELEASE: t("Liberação"),
+  ADJUSTMENT: t("Ajuste"),
+  COMPLETION: t("Conclusão"),
 };
 
 function formatDate(date: string | null) {
   if (!date) {
-    return "Não informada";
+    return t("Não informada");
   }
 
-  return new Intl.DateTimeFormat("pt-BR", {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "long",
   }).format(new Date(`${date}T12:00:00`));
 }
 
 function formatDateTime(date: string) {
-  return new Intl.DateTimeFormat("pt-BR", {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(date));
 }
 
 function formatQuantity(quantity: number) {
-  return new Intl.NumberFormat("pt-BR", {
+  return new Intl.NumberFormat(locale, {
     maximumFractionDigits: 3,
   }).format(quantity);
 }
@@ -159,7 +160,7 @@ function getSupplierLocation(
     .join(", ");
 
   return (
-    location || "Localização não informada"
+    location || t("Localização não informada")
   );
 }
 
@@ -199,8 +200,8 @@ function PublicPassport({
         if (!response.ok) {
           throw new Error(
             response.status === 404
-              ? "Passaporte não encontrado."
-              : "Não foi possível consultar o passaporte.",
+              ? t("Passaporte não encontrado.")
+              : t("Não foi possível consultar o passaporte."),
           );
         }
 
@@ -211,9 +212,9 @@ function PublicPassport({
       } catch (requestError) {
         if (controller.signal.aborted) return;
         setError(
-          timeout.aborted ? "O servidor ainda está iniciando." : requestError instanceof Error
+          timeout.aborted ? t("O servidor ainda está iniciando.") : requestError instanceof Error
             ? requestError.message
-            : "Não foi possível consultar o passaporte.",
+            : t("Não foi possível consultar o passaporte."),
         );
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -231,10 +232,10 @@ function PublicPassport({
       );
 
       setShowShareLink(false);
-      notify("Link copiado.", "success");
+      notify(t("Link copiado."), "success");
     } catch {
       setShowShareLink(true);
-      notify("Não foi possível copiar automaticamente. Copie o link no campo exibido.");
+      notify(t("Não foi possível copiar automaticamente. Copie o link no campo exibido."));
     }
   }
 
@@ -244,12 +245,11 @@ function PublicPassport({
         <div className="passport-state-card">
           <div className="passport-loading" />
 
-          <h1>Consultando passaporte</h1>
+          <h1>{t("Consultando passaporte")}</h1>
 
           <p>
-            Buscando os registros. O servidor pode levar alguns segundos para responder.
-          </p>
-          <a href={demoPath}>Ver exemplo enquanto isso</a>
+            {t("Buscando os registros. O servidor pode levar alguns segundos para responder.")}</p>
+          <a href={demoPath}>{t("Ver exemplo enquanto isso")}</a>
         </div>
       </main>
     );
@@ -263,17 +263,17 @@ function PublicPassport({
             !
           </span>
 
-          <h1>Passaporte indisponível</h1>
+          <h1>{t("Passaporte indisponível")}</h1>
 
-          <FeedbackToast message={error || "Documento não encontrado."} tone="error" />
+          <FeedbackToast message={error || t("Documento não encontrado.")} tone="error" />
 
           <div className="passport-recovery">
             <button className="secondary-button" type="button" onClick={() => {
               setError("");
               setLoading(true);
               setAttempt((current) => current + 1);
-            }}>Tentar novamente</button>
-            <a href={demoPath}>Ver exemplo</a>
+            }}>{t("Tentar novamente")}</button>
+            <a href={demoPath}>{t("Ver exemplo")}</a>
           </div>
         </div>
       </main>
@@ -307,14 +307,13 @@ function PublicPassport({
             <strong>TracePass</strong>
 
             <small>
-              Passaporte digital de produto
-            </small>
+              {t("Passaporte digital de produto")}</small>
           </div>
         </a>
 
         <div className="passport-header__actions">
           {(featured || example || workspace) && (
-            <a className="passport-test-link" href={demoWorkspacePath}>← Voltar ao teste</a>
+            <a className="passport-test-link" href={demoWorkspacePath}>{t("← Voltar ao teste")}</a>
           )}
           <button
             type="button"
@@ -322,88 +321,86 @@ function PublicPassport({
               void copyPublicLink()
             }
           >
-            Copiar link
-          </button>
+            {t("Copiar link")}</button>
 
           <span className="passport-verified">
             <i />
-            {workspace ? "Dados neste navegador" : (featured || example) ? "Dados de exemplo" : "Registro público"}
+            {workspace ? t("Dados neste navegador") : (featured || example) ? t("Dados de exemplo") : t("Registro público")}
           </span>
         </div>
       </header>
 
       {showShareLink && (
         <div className="passport-share-fallback">
-          <label htmlFor="passport-public-url">Copie o endereço do passaporte</label>
+          <label htmlFor="passport-public-url">{t("Copie o endereço do passaporte")}</label>
           <input id="passport-public-url" readOnly value={getPassportShareUrl(passport?.passportId)}
             onFocus={(event) => event.currentTarget.select()} />
-          <button className="secondary-button" type="button" onClick={() => setShowShareLink(false)}>Fechar</button>
+          <button className="secondary-button" type="button" onClick={() => setShowShareLink(false)}>{t("Fechar")}</button>
         </div>
       )}
       <section className="passport-overview" aria-labelledby="passport-title">
         <div className="passport-overview__identity">
-          <p className="passport-overview__eyebrow">Passaporte digital do produto</p>
+          <p className="passport-overview__eyebrow">{t("Passaporte digital do produto")}</p>
           <h1 id="passport-title">{batch.productName}</h1>
           <dl className="passport-overview__identifiers">
-            <div><dt>Lote</dt><dd><code>{batch.batchCode}</code></dd></div>
+            <div><dt>{t("Lote")}</dt><dd><code>{batch.batchCode}</code></dd></div>
             <div><dt>SKU</dt><dd><code>{batch.productSku}</code></dd></div>
-            <div><dt>Empresa</dt><dd>{batch.companyName}</dd></div>
+            <div><dt>{t("Empresa")}</dt><dd>{batch.companyName}</dd></div>
           </dl>
         </div>
-        <aside className="passport-overview__status" aria-label="Situação do lote">
-          <span>Status operacional</span>
+        <aside className="passport-overview__status" aria-label={t("Situação do lote")}>
+          <span>{t("Status operacional")}</span>
           <strong className={"passport-status passport-status--" + batch.status.toLowerCase()}>
             {batchStatusLabels[batch.status]}
           </strong>
           <div>
-            <span>Último local registrado</span>
-            <strong>{lastMovement?.locationName ?? "Localização não informada"}</strong>
+            <span>{t("Último local registrado")}</span>
+            <strong>{lastMovement?.locationName ?? t("Localização não informada")}</strong>
             {lastMovement && <time dateTime={lastMovement.occurredAt}>{formatDateTime(lastMovement.occurredAt)}</time>}
           </div>
         </aside>
         <dl className="passport-overview__facts">
-          <div><dt>Origem</dt><dd>{batch.supplierName ?? "Não informada"}</dd></div>
-          <div><dt>Fabricação</dt><dd>{formatDate(batch.manufactureDate)}</dd></div>
-          <div><dt>Validade</dt><dd>{formatDate(batch.expirationDate)} {expired && <span className="passport-expired">Vencido</span>}</dd></div>
-          <div><dt>Quantidade atual</dt><dd>{formatQuantity(batch.currentQuantity)} {batch.productUnit === "UNIT" ? "unidades" : batch.productUnit}</dd></div>
+          <div><dt>{t("Origem")}</dt><dd>{batch.supplierName ?? t("Não informada")}</dd></div>
+          <div><dt>{t("Fabricação")}</dt><dd>{formatDate(batch.manufactureDate)}</dd></div>
+          <div><dt>{t("Validade")}</dt><dd>{formatDate(batch.expirationDate)} {expired && <span className="passport-expired">{t("Vencido")}</span>}</dd></div>
+          <div><dt>{t("Quantidade atual")}</dt><dd>{formatQuantity(batch.currentQuantity)} {batch.productUnit === "UNIT" ? "unidades" : batch.productUnit}</dd></div>
         </dl>
       </section>
 
       {batch.archivedAt && <aside className="passport-demo-note">
-        <div><strong>Lote arquivado</strong><p>Este passaporte continua disponível para consulta histórica.</p></div>
+        <div><strong>{t("Lote arquivado")}</strong><p>{t("Este passaporte continua disponível para consulta histórica.")}</p></div>
       </aside>}
 
       {example && (
         <aside className="passport-demo-note">
           <span aria-hidden="true">↳</span>
-          <div><strong>O que aconteceu com este lote?</strong>
-            <p>Uma avaria na embalagem acionou um bloqueio preventivo. Veja na jornada como o lote foi inspecionado e liberado.</p>
+          <div><strong>{t("O que aconteceu com este lote?")}</strong>
+            <p>{t("Uma avaria na embalagem acionou um bloqueio preventivo. Veja na jornada como o lote foi inspecionado e liberado.")}</p>
           </div>
-          <a href="#ocorrencias">Ver ocorrência <span aria-hidden="true">→</span></a>
+          <a href="#ocorrencias">{t("Ver ocorrência ")}<span aria-hidden="true">→</span></a>
         </aside>
       )}
 
-      <nav className="passport-section-nav" aria-label="Seções do passaporte">
-        <a href="#jornada">Jornada <span>{movements.length}</span></a>
-        <a href="#origem">Procedência</a>
-        <a href="#ocorrencias">Ocorrências <span>{passport.safety.totalIncidents}</span></a>
-        <a href="#compartilhar">Compartilhar</a>
+      <nav className="passport-section-nav" aria-label={t("Seções do passaporte")}>
+        <a href="#jornada">{t("Jornada ")}<span>{movements.length}</span></a>
+        <a href="#origem">{t("Procedência")}</a>
+        <a href="#ocorrencias">{t("Ocorrências ")}<span>{passport.safety.totalIncidents}</span></a>
+        <a href="#compartilhar">{t("Compartilhar")}</a>
       </nav>
 
       <div className="passport-route-layout" id="jornada">
       <section className="passport-journey">
         <div className="passport-section-heading">
           <div>
-            <h2>Jornada do lote</h2>
+            <h2>{t("Jornada do lote")}</h2>
           </div>
 
           <span>
-            Use os números para comparar os registros com os pontos do mapa. Abra os detalhes para ver as informações de cada evento.
-          </span>
+            {t("Use os números para comparar os registros com os pontos do mapa. Abra os detalhes para ver as informações de cada evento.")}</span>
         </div>
 
-        {archivedMovements > 0 && <p>Movimentações arquivadas pela operação: {archivedMovements}.</p>}
-        {movements.length === 0 && <p>Nenhuma movimentação registrada.</p>}
+        {archivedMovements > 0 && <p>{t("Movimentações arquivadas pela operação: ")}{archivedMovements}.</p>}
+        {movements.length === 0 && <p>{t("Nenhuma movimentação registrada.")}</p>}
         <div className="passport-timeline">
           {movements.map(
             (movement, index) => (
@@ -445,11 +442,11 @@ function PublicPassport({
                             map?.scrollIntoView({ block: "start" });
                           }
                         });
-                      }}>Destacar no mapa</button>
+                      }}>{t("Destacar no mapa")}</button>
                   )}
 
                   <details className="passport-event__details">
-                    <summary>Detalhes do evento</summary>
+                    <summary>{t("Detalhes do evento")}</summary>
                   {movement.description && (
                     <p>
                       {movement.description}
@@ -459,9 +456,7 @@ function PublicPassport({
                   <div className="passport-event__metadata">
                     {movement.locationName && (
                       <span>
-                        Local
-
-                        <strong>
+                        {t("Local")}<strong>
                           {
                             movement.locationName
                           }
@@ -471,9 +466,7 @@ function PublicPassport({
 
                     {movement.responsibleName && (
                       <span>
-                        Responsável
-
-                        <strong>
+                        {t("Responsável")}<strong>
                           {
                             movement.responsibleName
                           }
@@ -484,9 +477,7 @@ function PublicPassport({
                     {movement.quantity !==
                       null && (
                       <span>
-                        Quantidade
-
-                        <strong>
+                        {t("Quantidade")}<strong>
                           {formatQuantity(
                             movement.quantity,
                           )}
@@ -515,15 +506,13 @@ function PublicPassport({
         }`}
       >
         <div className="passport-origin__introduction">
-          <p>PROCEDÊNCIA EMPRESARIAL</p>
+          <p>{t("PROCEDÊNCIA EMPRESARIAL")}</p>
 
           <h2>
-            Origem registrada do produto
-          </h2>
+            {t("Origem registrada do produto")}</h2>
 
           <span>
-            Veja o fornecedor associado ao lote e a localização que consta no registro.
-          </span>
+            {t("Veja o fornecedor associado ao lote e a localização que consta no registro.")}</span>
         </div>
 
         {batch.supplierId ? (
@@ -535,15 +524,14 @@ function PublicPassport({
 
               <div>
                 <small>
-                  FORNECEDOR DE ORIGEM
-                </small>
+                  {t("FORNECEDOR DE ORIGEM")}</small>
 
                 <strong>
                   {batch.supplierName}
                 </strong>
 
                 <span>
-                  Empresa associada ao lote{" "}
+                  {t("Empresa associada ao lote")}{" "}
                   {batch.batchCode}
                 </span>
               </div>
@@ -551,16 +539,16 @@ function PublicPassport({
 
             <div className="passport-origin__details">
               <div>
-                <small>DOCUMENTO</small>
+                <small>{t("DOCUMENTO")}</small>
 
                 <strong>
                   {batch.supplierTaxId ??
-                    "Não informado"}
+                    t("Não informado")}
                 </strong>
               </div>
 
               <div>
-                <small>LOCALIZAÇÃO</small>
+                <small>{t("LOCALIZAÇÃO")}</small>
 
                 <strong>
                   {getSupplierLocation(batch)}
@@ -572,13 +560,10 @@ function PublicPassport({
               <span>✓</span>
 
               <div>
-                <strong>Fornecedor vinculado ao lote</strong>
+                <strong>{t("Fornecedor vinculado ao lote")}</strong>
 
                 <small>
-                  Fornecedor associado aos
-                  registros deste lote no
-                  TracePass
-                </small>
+                  {t("Fornecedor associado aos registros deste lote no TracePass")}</small>
               </div>
             </div>
           </div>
@@ -588,13 +573,10 @@ function PublicPassport({
 
             <div>
               <strong>
-                Fornecedor não informado
-              </strong>
+                {t("Fornecedor não informado")}</strong>
 
               <small>
-                Este lote ainda não possui uma
-                empresa fornecedora associada.
-              </small>
+                {t("Este lote ainda não possui uma empresa fornecedora associada.")}</small>
             </div>
           </div>
         )}
@@ -616,13 +598,11 @@ function PublicPassport({
           <strong>TracePass</strong>
 
           <p>
-            Documento público gerado a partir
-            de registros rastreáveis.
-          </p>
+            {t("Documento público gerado a partir de registros rastreáveis.")}</p>
         </div>
 
         <div>
-          <span>ID DO PASSAPORTE</span>
+          <span>{t("ID DO PASSAPORTE")}</span>
 
           <code>
             {passport.passportId}
@@ -630,7 +610,7 @@ function PublicPassport({
         </div>
 
         <small>
-          {example ? "Cenário preparado em " : "Consultado em "}
+          {example ? t("Cenário preparado em ") : t("Consultado em ")}
           {formatDateTime(
             passport.generatedAt,
           )}

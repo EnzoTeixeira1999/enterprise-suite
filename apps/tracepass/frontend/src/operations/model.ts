@@ -1,3 +1,4 @@
+import { locale, t } from "../i18n";
 import type { Workspace } from "../services/demoWorkspace";
 
 export type Stop = { id: string; name: string; lat: number; lng: number; confirmedAt?: string; kind?: "transfer" | "customs" | "delivery" };
@@ -18,17 +19,17 @@ export type CatalogRow = Workspace["products"][number];
 export const activeRows = (rows: CatalogRow[]) => rows.filter((row) => !row.archivedAt && row.status !== "INACTIVE");
 export const visibleShipments = (workspace?: Workspace) => (workspace?.shipments ?? []).filter((shipment) => !shipment.archivedAt);
 export const valueOf = (value: unknown) => typeof value === "string" ? value : "";
-export const titleOf = (row: CatalogRow | undefined) => valueOf(row?.tradeName || row?.name || row?.legalName);
-export const dateTime = (value: string) => new Date(value).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+export const titleOf = (row: CatalogRow | undefined) => t(valueOf(row?.tradeName || row?.name || row?.legalName));
+export const dateTime = (value: string) => new Date(value).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" });
 export function dateInput(value = new Date().toISOString()) {
   const date = new Date(value);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
 export function statusOf(shipment: Shipment) {
-  if (!shipment.stops[0]?.confirmedAt) return { color: "red", name: "Não enviado" };
-  if (shipment.workflow ? shipment.workflow.receivedAt : shipment.stops.at(-1)?.confirmedAt) return { color: "green", name: "Concluído" };
-  return { color: "yellow", name: "Em trânsito" };
+  if (!shipment.stops[0]?.confirmedAt) return { color: "red", name: t("Não enviado") };
+  if (shipment.workflow ? shipment.workflow.receivedAt : shipment.stops.at(-1)?.confirmedAt) return { color: "green", name: t("Concluído") };
+  return { color: "yellow", name: t("Em trânsito") };
 }
 
 export function batchBalance(batch: CatalogRow, shipments: Shipment[], exceptId?: string) {
@@ -72,26 +73,35 @@ export function nextShipmentAction(shipment: Shipment) {
   }
 }
 
+export function shipmentActionLabel(label: string): string;
+export function shipmentActionLabel(label: string | undefined): string | undefined;
+export function shipmentActionLabel(label: string | undefined) {
+  if (!label) return label;
+  const passage = "Confirmar passagem por ";
+  return label.split(/( · | — )/).map((part) =>
+    part.startsWith(passage) ? t(passage) + t(part.slice(passage.length)) : t(part)).join("");
+}
+
 export function saveShipment(workspace: Workspace, shipment: Shipment) {
   const batch = activeRows(workspace.batches).find((item) => item.id === shipment.batchId);
-  if (!batch) throw new Error("Selecione um lote de fabricação ativo.");
-  if (batch.status === "BLOCKED") throw new Error("O lote está bloqueado. Trate a ocorrência antes de alterar o envio.");
+  if (!batch) throw new Error(t("Selecione um lote de fabricação ativo."));
+  if (batch.status === "BLOCKED") throw new Error(t("O lote está bloqueado. Trate a ocorrência antes de alterar o envio."));
   const existing = workspace.shipments ?? [];
-  if (existing.some((item) => item.id === shipment.id && item.archivedAt)) throw new Error("A remessa está arquivada.");
+  if (existing.some((item) => item.id === shipment.id && item.archivedAt)) throw new Error(t("A remessa está arquivada."));
   if (existing.some((item) => item.id !== shipment.id && item.code.toLowerCase() === shipment.code.toLowerCase())) {
-    throw new Error("Já existe um envio com esse código.");
+    throw new Error(t("Já existe um envio com esse código."));
   }
   const { available } = batchBalance(batch, existing, shipment.id);
   if (!Number.isFinite(available) || !Number.isFinite(shipment.quantity) || Math.abs(shipment.quantity * 1000 - Math.round(shipment.quantity * 1000)) > 1e-7 || shipment.quantity <= 0 || Math.round(shipment.quantity * 1000) > Math.round(available * 1000)) {
-    throw new Error("Informe uma quantidade positiva dentro do saldo disponível do lote.");
+    throw new Error(t("Informe uma quantidade positiva dentro do saldo disponível do lote."));
   }
   let previous = Date.parse(shipment.assignedAt);
   if (!Number.isFinite(previous) || !shipment.code.trim() || shipment.stops.length < 2) {
-    throw new Error("Informe um código, data de vinculação, origem e destino.");
+    throw new Error(t("Informe um código, data de vinculação, origem e destino."));
   }
   for (const stop of shipment.stops) {
     if (!stop.name.trim() || !Number.isFinite(stop.lat) || !Number.isFinite(stop.lng) || Math.abs(stop.lat) > 90 || Math.abs(stop.lng) > 180) {
-      throw new Error("Preencha cada parada com nome e coordenadas válidas.");
+      throw new Error(t("Preencha cada parada com nome e coordenadas válidas."));
     }
     if (!stop.confirmedAt) {
       previous = Infinity;
@@ -99,7 +109,7 @@ export function saveShipment(workspace: Workspace, shipment: Shipment) {
     }
     const time = Date.parse(stop.confirmedAt);
     if (!Number.isFinite(time) || time < previous || time > Date.now()) {
-      throw new Error("Confirme os pontos em ordem, a partir da vinculação, com datas até o momento atual.");
+      throw new Error(t("Confirme os pontos em ordem, a partir da vinculação, com datas até o momento atual."));
     }
     previous = time;
   }
@@ -112,12 +122,12 @@ export function saveShipment(workspace: Workspace, shipment: Shipment) {
       if (!date) { time = Infinity; continue; }
       const actual = Date.parse(date);
       if (!Number.isFinite(actual) || actual < time || actual > Date.now()) {
-        throw new Error("Confirme separação, embalagem e expedição nessa ordem, com horários válidos.");
+        throw new Error(t("Confirme separação, embalagem e expedição nessa ordem, com horários válidos."));
       }
       time = actual;
     }
     if (receivedAt && (!arrival || !Number.isFinite(Date.parse(receivedAt)) || Date.parse(receivedAt) < Date.parse(arrival) || Date.parse(receivedAt) > Date.now())) {
-      throw new Error("Confirme o recebimento após a chegada ao destino.");
+      throw new Error(t("Confirme o recebimento após a chegada ao destino."));
     }
   }
   workspace.shipments = [...existing.filter((item) => item.id !== shipment.id), shipment];
@@ -125,7 +135,7 @@ export function saveShipment(workspace: Workspace, shipment: Shipment) {
 
 
 export const collectionLabels = {
-  companies: "Empresa", suppliers: "Fornecedor", products: "Produto", batches: "Lote de fabricação",
+  companies: t("Empresa"), suppliers: t("Fornecedor"), products: t("Produto"), batches: t("Lote de fabricação"),
 };
 
 export function seedShipments(batchId: string): Shipment[] {

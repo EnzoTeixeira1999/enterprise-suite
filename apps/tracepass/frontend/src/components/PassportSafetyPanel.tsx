@@ -1,3 +1,4 @@
+import { locale, t } from "../i18n";
 type SafetyStatus =
   | "CLEAR"
   | "ATTENTION"
@@ -52,31 +53,31 @@ const incidentTypeLabels: Record<
   IncidentType,
   string
 > = {
-  QUALITY_DEVIATION: "Desvio de qualidade",
-  TEMPERATURE_ALERT: "Alerta de temperatura",
-  DAMAGE: "Avaria ou dano",
-  DOCUMENTATION: "Problema documental",
-  DELIVERY_DELAY: "Atraso na entrega",
-  OTHER: "Outra ocorrência",
+  QUALITY_DEVIATION: t("Desvio de qualidade"),
+  TEMPERATURE_ALERT: t("Alerta de temperatura"),
+  DAMAGE: t("Avaria ou dano"),
+  DOCUMENTATION: t("Problema documental"),
+  DELIVERY_DELAY: t("Atraso na entrega"),
+  OTHER: t("Outra ocorrência"),
 };
 
 const severityLabels: Record<
   IncidentSeverity,
   string
 > = {
-  LOW: "Baixa",
-  MEDIUM: "Média",
-  HIGH: "Alta",
-  CRITICAL: "Crítica",
+  LOW: t("Baixa"),
+  MEDIUM: t("Média"),
+  HIGH: t("Alta"),
+  CRITICAL: t("Crítica"),
 };
 
 const incidentStatusLabels: Record<
   IncidentStatus,
   string
 > = {
-  OPEN: "Aberta",
-  INVESTIGATING: "Em análise",
-  RESOLVED: "Resolvida",
+  OPEN: t("Aberta"),
+  INVESTIGATING: t("Em análise"),
+  RESOLVED: t("Resolvida"),
 };
 
 const safetyContent: Record<
@@ -89,30 +90,30 @@ const safetyContent: Record<
   }
 > = {
   CLEAR: {
-    label: "SEM OCORRÊNCIAS ATIVAS",
-    title: "Sem alertas de ocorrência ativos",
+    label: t("SEM OCORRÊNCIAS ATIVAS"),
+    title: t("Sem alertas de ocorrência ativos"),
     description:
-      "Este resumo considera as ocorrências registradas. Consulte a validade na ficha do lote.",
+      t("Este resumo considera as ocorrências registradas. Consulte a validade na ficha do lote."),
     symbol: "✓",
   },
   ATTENTION: {
-    label: "ATENÇÃO NECESSÁRIA",
-    title: "Ocorrências em análise",
+    label: t("ATENÇÃO NECESSÁRIA"),
+    title: t("Ocorrências em análise"),
     description:
-      "Existem registros que ainda estão sendo investigados pela equipe responsável.",
+      t("Existem registros que ainda estão sendo investigados pela equipe responsável."),
     symbol: "!",
   },
   BLOCKED: {
-    label: "OPERAÇÃO BLOQUEADA",
-    title: "Lote temporariamente bloqueado",
+    label: t("OPERAÇÃO BLOQUEADA"),
+    title: t("Lote temporariamente bloqueado"),
     description:
-      "O lote está impedido de continuar a operação até a conclusão das verificações.",
+      t("O lote está impedido de continuar a operação até a conclusão das verificações."),
     symbol: "!",
   },
 };
 
 function formatDateTime(date: string) {
-  return new Intl.DateTimeFormat("pt-BR", {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(date));
@@ -131,7 +132,7 @@ function PassportSafetyPanel({
     >
       <div className="passport-safety__heading">
         <div>
-          <p>SEGURANÇA E CONFORMIDADE</p>
+          <p>{t("SEGURANÇA E CONFORMIDADE")}</p>
 
           <h2>{content.title}</h2>
 
@@ -147,7 +148,7 @@ function PassportSafetyPanel({
             <small>{content.label}</small>
 
             <strong>
-              Lote {batchCode}
+              {t("Lote ")}{batchCode}
             </strong>
           </div>
         </div>
@@ -155,68 +156,62 @@ function PassportSafetyPanel({
 
       <div className="passport-safety__metrics">
         <article>
-          <span>Total de ocorrências</span>
+          <span>{t("Total de ocorrências")}</span>
 
           <strong>
             {safety.totalIncidents}
           </strong>
 
           <small>
-            Histórico preservado
-          </small>
+            {t("Histórico preservado")}</small>
         </article>
 
         <article>
-          <span>Ocorrências ativas</span>
+          <span>{t("Ocorrências ativas")}</span>
 
           <strong data-metric-tone={safety.activeIncidents > 0 ? "attention" : undefined}>
             {safety.activeIncidents}
           </strong>
 
           <small>
-            Exigem acompanhamento
-          </small>
+            {t("Exigem acompanhamento")}</small>
         </article>
 
         <article>
-          <span>Ocorrências resolvidas</span>
+          <span>{t("Ocorrências resolvidas")}</span>
 
           <strong>
             {safety.resolvedIncidents}
           </strong>
 
           <small>
-            Tratamentos concluídos
-          </small>
+            {t("Tratamentos concluídos")}</small>
         </article>
 
         <article>
-          <span>Riscos críticos ativos</span>
+          <span>{t("Riscos críticos ativos")}</span>
 
           <strong data-metric-tone={safety.criticalActiveIncidents > 0 ? "urgent" : undefined}>
             {safety.criticalActiveIncidents}
           </strong>
 
           <small>
-            Impactam a operação
-          </small>
+            {t("Impactam a operação")}</small>
         </article>
       </div>
 
       <div className="passport-safety__history">
         <div className="passport-safety__history-heading">
           <div>
-            <p>HISTÓRICO DE SEGURANÇA</p>
+            <p>{t("HISTÓRICO DE SEGURANÇA")}</p>
 
             <h3>
-              Ocorrências públicas
-            </h3>
+              {t("Ocorrências públicas")}</h3>
           </div>
 
           {safety.hasAutomaticBlocks && (
             <span>
-              Proteção automática utilizada
-            </span>
+              {t("Proteção automática utilizada")}</span>
           )}
         </div>
 
@@ -226,13 +221,10 @@ function PassportSafetyPanel({
 
             <div>
               <strong>
-                Nenhuma ocorrência registrada
-              </strong>
+                {t("Nenhuma ocorrência registrada")}</strong>
 
               <small>
-                O lote não possui alertas no
-                histórico de rastreabilidade.
-              </small>
+                {t("O lote não possui alertas no histórico de rastreabilidade.")}</small>
             </div>
           </div>
         ) : (
@@ -285,9 +277,7 @@ function PassportSafetyPanel({
 
                   <div className="passport-safety-incident__dates">
                     <span>
-                      Registrada
-
-                      <strong>
+                      {t("Registrada")}<strong>
                         {formatDateTime(
                           incident.occurredAt,
                         )}
@@ -295,14 +285,12 @@ function PassportSafetyPanel({
                     </span>
 
                     <span>
-                      Finalização
-
-                      <strong>
+                      {t("Finalização")}<strong>
                         {incident.resolvedAt
                           ? formatDateTime(
                               incident.resolvedAt,
                             )
-                          : "Em andamento"}
+                          : t("Em andamento")}
                       </strong>
                     </span>
                   </div>
@@ -313,14 +301,10 @@ function PassportSafetyPanel({
 
                       <div>
                         <strong>
-                          Bloqueio preventivo aplicado
-                        </strong>
+                          {t("Bloqueio preventivo aplicado")}</strong>
 
                         <small>
-                          A operação foi interrompida
-                          automaticamente para
-                          tratamento da ocorrência.
-                        </small>
+                          {t("A operação foi interrompida automaticamente para tratamento da ocorrência.")}</small>
                       </div>
                     </div>
                   )}

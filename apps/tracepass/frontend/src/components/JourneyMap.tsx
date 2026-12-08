@@ -1,3 +1,4 @@
+import { locale, t } from "../i18n";
 import { useEffect, useMemo, useState } from "react";
 import {
   CircleMarker,
@@ -37,16 +38,16 @@ type MapViewportProps = {
 };
 
 const movementNames: Record<string, string> = {
-  PRODUCTION: "Produção",
-  STORAGE: "Armazenamento",
-  DISPATCH: "Expedição",
-  IN_TRANSIT: "Em trânsito",
-  RECEIPT: "Recebimento",
-  QUALITY_CHECK: "Inspeção de qualidade",
-  BLOCK: "Bloqueio",
-  RELEASE: "Liberação",
-  ADJUSTMENT: "Ajuste",
-  COMPLETION: "Conclusão",
+  PRODUCTION: t("Produção"),
+  STORAGE: t("Armazenamento"),
+  DISPATCH: t("Expedição"),
+  IN_TRANSIT: t("Em trânsito"),
+  RECEIPT: t("Recebimento"),
+  QUALITY_CHECK: t("Inspeção de qualidade"),
+  BLOCK: t("Bloqueio"),
+  RELEASE: t("Liberação"),
+  ADJUSTMENT: t("Ajuste"),
+  COMPLETION: t("Conclusão"),
 };
 
 function MapViewport({ positions, activePosition, fitRevision }: MapViewportProps) {
@@ -74,7 +75,7 @@ function MapViewport({ positions, activePosition, fitRevision }: MapViewportProp
 }
 
 function formatDateTime(date: string) {
-  return new Intl.DateTimeFormat("pt-BR", {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(date));
@@ -113,17 +114,15 @@ function JourneyMap({ movements, selectedMovementId, onSelectMovement, compact =
       <section className="journey-map-panel">
         <div className="journey-map-panel__heading">
           <div>
-            <span>LOCALIZAÇÕES DO LOTE</span>
-            <h3>Trajeto registrado</h3>
+            <span>{t("LOCALIZAÇÕES DO LOTE")}</span>
+            <h3>{t("Trajeto registrado")}</h3>
           </div>
         </div>
 
         <div className="journey-map-empty">
-          <strong>Nenhuma localização registrada</strong>
+          <strong>{t("Nenhuma localização registrada")}</strong>
           <p>
-            Adicione latitude e longitude nas movimentações para
-            visualizar a rota do lote.
-          </p>
+            {t("Adicione latitude e longitude nas movimentações para visualizar a rota do lote.")}</p>
         </div>
       </section>
     );
@@ -133,36 +132,35 @@ function JourneyMap({ movements, selectedMovementId, onSelectMovement, compact =
     <section className={compact ? "journey-map-panel journey-map-panel--compact" : "journey-map-panel"}>
       <div className="journey-map-panel__heading">
         <div>
-          {!compact && <span>LOCALIZAÇÕES DO LOTE</span>}
-          <h3>Trajeto registrado</h3>
+          {!compact && <span>{t("LOCALIZAÇÕES DO LOTE")}</span>}
+          <h3>{t("Trajeto registrado")}</h3>
         </div>
 
-        {!compact && <strong>{mappedMovements.length} pontos</strong>}
+        {!compact && <strong>{mappedMovements.length}{t(" pontos")}</strong>}
       </div>
 
-      {!compact && <p className="journey-map-caption">Os pontos indicam locais registrados. A linha pontilhada mostra a ordem dos eventos.</p>}
+      {!compact && <p className="journey-map-caption">{t("Os pontos indicam locais registrados. A linha pontilhada mostra a ordem dos eventos.")}</p>}
       {onSelectMovement && (
         <div className="journey-map-toolbar">
-          <label>Evento no mapa
-            <select value={selectedMovementId ?? ""} onChange={(event) => {
+          <label>{t("Evento no mapa")}<select value={selectedMovementId ?? ""} onChange={(event) => {
               const id = event.target.value;
               onSelectMovement(id);
               if (!id) setFitRevision((current) => current + 1);
             }}>
-              <option value="">Todos os pontos</option>
+              <option value="">{t("Todos os pontos")}</option>
               {mappedMovements.map((movement) => <option key={movement.id} value={movement.id}>{movement.title}</option>)}
             </select>
           </label>
           <button className="route-select" type="button" onClick={() => {
             onSelectMovement("");
             setFitRevision((current) => current + 1);
-          }}>Enquadrar rota</button>
+          }}>{t("Enquadrar rota")}</button>
         </div>
       )}
       {selectedMovement && (
         <div className="journey-map-selection" aria-live="polite">
           <strong>{selectedMovement.title}</strong>
-          <span>{selectedMovement.locationName ?? "Local sem nome"} · {formatDateTime(selectedMovement.occurredAt)}</span>
+          <span>{selectedMovement.locationName ?? t("Local sem nome")} · {formatDateTime(selectedMovement.occurredAt)}</span>
         </div>
       )}
       <div className="journey-map">
@@ -243,7 +241,7 @@ function JourneyMap({ movements, selectedMovementId, onSelectMovement, compact =
 
                     {movement.responsibleName && (
                       <small>
-                        Responsável: {movement.responsibleName}
+                        {t("Responsável: ")}{movement.responsibleName}
                       </small>
                     )}
                   </div>

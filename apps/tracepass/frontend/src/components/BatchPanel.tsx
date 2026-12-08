@@ -1,3 +1,4 @@
+import { msg, t } from "../i18n";
 import { FeedbackToast } from "./Notifications";
 import SelectionContext from "./SelectionContext";
 import RecordActions from "./RecordActions";
@@ -105,12 +106,12 @@ const initialForm: BatchForm = {
 };
 
 const statusLabels: Record<BatchStatus, string> = {
-  REGISTERED: "Registrado",
-  IN_STORAGE: "Armazenado",
-  IN_TRANSIT: "Em trânsito",
-  BLOCKED: "Bloqueado",
-  COMPLETED: "Concluído",
-  EXPIRED: "Vencido",
+  REGISTERED: t("Registrado"),
+  IN_STORAGE: t("Armazenado"),
+  IN_TRANSIT: t("Em trânsito"),
+  BLOCKED: t("Bloqueado"),
+  COMPLETED: t("Concluído"),
+  EXPIRED: t("Vencido"),
 };
 
 const unitLabels: Record<ProductUnit, string> = {
@@ -215,7 +216,7 @@ function BatchPanel({
       } catch {
         setMessageType("error");
         setMessage(
-          "Não foi possível carregar os produtos.",
+          t("Não foi possível carregar os produtos."),
         );
         setProducts([]);
       } finally {
@@ -255,7 +256,7 @@ function BatchPanel({
       } catch {
         setMessageType("error");
         setMessage(
-          "Não foi possível carregar os fornecedores.",
+          t("Não foi possível carregar os fornecedores."),
         );
         setSuppliers([]);
       } finally {
@@ -336,7 +337,7 @@ function BatchPanel({
       } catch {
         setMessageType("error");
         setMessage(
-          "Não foi possível carregar os lotes.",
+          t("Não foi possível carregar os lotes."),
         );
         setBatches([]);
       } finally {
@@ -364,7 +365,7 @@ function BatchPanel({
     ) {
       setMessageType("error");
       setMessage(
-        "Selecione uma empresa e um produto.",
+        t("Selecione uma empresa e um produto."),
       );
       return;
     }
@@ -401,7 +402,7 @@ function BatchPanel({
       if (!response.ok) {
         throw new Error(
           responseData?.message ??
-            "Não foi possível cadastrar o lote",
+            t("Não foi possível cadastrar o lote"),
         );
       }
 
@@ -419,14 +420,14 @@ function BatchPanel({
       onCreated?.();
       setMessageType("success");
       setMessage(
-        "Lote cadastrado e fornecedor vinculado com sucesso.",
+        t("Lote cadastrado e fornecedor vinculado com sucesso."),
       );
     } catch (error) {
       setMessageType("error");
       setMessage(
         error instanceof Error
           ? error.message
-          : "Não foi possível cadastrar o lote.",
+          : t("Não foi possível cadastrar o lote."),
       );
     } finally {
       setSubmitting(false);
@@ -445,7 +446,7 @@ function BatchPanel({
 
   function formatDate(date: string | null) {
     if (!date) {
-      return "Sem validade";
+      return t("Sem validade");
     }
 
     return date
@@ -470,7 +471,7 @@ function BatchPanel({
     batch: Batch,
   ) {
     if (!batch.supplierId) {
-      return "Fornecedor ainda não informado";
+      return t("Fornecedor ainda não informado");
     }
 
     const location = [
@@ -493,19 +494,17 @@ function BatchPanel({
     <section className="batch-module">
       <div className="batch-module__heading">
         <div>
-          <p>CONTROLE DE LOTES</p>
+          <p>{t("CONTROLE DE LOTES")}</p>
 
-          <h2>Lotes rastreados</h2>
+          <h2>{t("Lotes rastreados")}</h2>
 
           <span>
-            Acompanhe fabricação, validade,
-            fornecedor e quantidade disponível.
-          </span>
+            {t("Acompanhe fabricação, validade, fornecedor e quantidade disponível.")}</span>
         </div>
 
-        <SelectionContext title="Produto dos lotes" hint={companies.length === 0 ? "Cadastre uma empresa na etapa Empresas para continuar." : "Confira a empresa e o produto antes de cadastrar ou consultar um lote."}>
+        <SelectionContext title={t("Produto dos lotes")} hint={companies.length === 0 ? t("Cadastre uma empresa na etapa Empresas para continuar.") : t("Confira a empresa e o produto antes de cadastrar ou consultar um lote.")}>
           <label>
-            <span><b aria-hidden="true">1</b> Empresa</span>
+            <span><b aria-hidden="true">1</b> {t("Empresa")}</span>
 
             <select
               value={selectedCompanyId}
@@ -528,8 +527,7 @@ function BatchPanel({
             >
               {companies.length === 0 && (
                 <option value="">
-                  Nenhuma empresa cadastrada
-                </option>
+                  {t("Nenhuma empresa cadastrada")}</option>
               )}
 
               {companies.map((company) => (
@@ -544,7 +542,7 @@ function BatchPanel({
           </label>
 
           <label>
-            <span><b aria-hidden="true">2</b> Produto</span>
+            <span><b aria-hidden="true">2</b> {t("Produto")}</span>
 
             <select
               value={selectedProductId}
@@ -560,7 +558,7 @@ function BatchPanel({
             >
               {products.length === 0 && (
                 <option value="">
-                  {!selectedCompanyId ? "Escolha uma empresa primeiro" : loadingProducts ? "Carregando produtos…" : "Nenhum produto nesta empresa"}
+                  {!selectedCompanyId ? t("Escolha uma empresa primeiro") : loadingProducts ? t("Carregando produtos…") : t("Nenhum produto nesta empresa")}
                 </option>
               )}
 
@@ -581,16 +579,14 @@ function BatchPanel({
         <article className="panel batch-form-panel">
           <div className="panel__header">
             <div>
-              <span>NOVO LOTE</span>
-              <h3>Registrar produção</h3>
+              <span>{t("NOVO LOTE")}</span>
+              <h3>{t("Registrar produção")}</h3>
             </div>
           </div>
 
           <form onSubmit={handleSubmit}>
             <label>
-              Código do lote
-
-              <input
+              {t("Código do lote")}<input
                 type="text"
                 value={form.batchCode}
                 onChange={(event) =>
@@ -599,16 +595,14 @@ function BatchPanel({
                     event.target.value,
                   )
                 }
-                placeholder="Ex.: LOTE-2026-002"
+                placeholder={t("Ex.: LOTE-2026-002")}
                 maxLength={64}
                 required
               />
             </label>
 
             <label>
-              Fornecedor de origem (opcional)
-
-              <select
+              {t("Fornecedor de origem (opcional)")}<select
                 className="batch-supplier-select"
                 value={form.supplierId}
                 onChange={(event) =>
@@ -619,7 +613,7 @@ function BatchPanel({
                 }
                 disabled={loadingSuppliers}
               >
-                <option value="">Fabricação própria · sem fornecedor</option>                {suppliers.map((supplier) => (
+                <option value="">{t("Fabricação própria · sem fornecedor")}</option>                {suppliers.map((supplier) => (
                   <option
                     value={supplier.id}
                     key={supplier.id}
@@ -633,15 +627,11 @@ function BatchPanel({
               </select>
 
               <small className="batch-supplier-help">
-                Define a procedência empresarial
-                deste lote.
-              </small>
+                {t("Define a procedência empresarial deste lote.")}</small>
             </label>
 
             <label>
-              Data de fabricação
-
-              <input
+              {t("Data de fabricação")}<input
                 type="date"
                 value={form.manufactureDate}
                 max={today}
@@ -656,9 +646,7 @@ function BatchPanel({
             </label>
 
             <label>
-              Data de validade
-
-              <input
+              {t("Data de validade")}<input
                 type="date"
                 value={form.expirationDate}
                 min={form.manufactureDate}
@@ -672,9 +660,7 @@ function BatchPanel({
             </label>
 
             <label>
-              Quantidade inicial
-
-              <input
+              {t("Quantidade inicial")}<input
                 type="number"
                 value={form.initialQuantity}
                 onChange={(event) =>
@@ -683,7 +669,7 @@ function BatchPanel({
                     event.target.value,
                   )
                 }
-                placeholder="Ex.: 500"
+                placeholder={t("Ex.: 500")}
                 min="0.001"
                 step="0.001"
                 required
@@ -699,8 +685,8 @@ function BatchPanel({
               }
             >
               {submitting
-                ? "Registrando..."
-                : "Registrar lote"}
+                ? t("Registrando...")
+                : t("Registrar lote")}
             </button>
 
             <FeedbackToast message={message} tone={messageType} />
@@ -710,8 +696,8 @@ function BatchPanel({
         <article className="panel batch-list-panel">
           <div className="panel__header">
             <div>
-              <span>ESTOQUE POR LOTE</span>
-              <h3>Lotes do produto</h3>
+              <span>{t("ESTOQUE POR LOTE")}</span>
+              <h3>{t("Lotes do produto")}</h3>
             </div>
 
             <strong>{batches.length}</strong>
@@ -719,16 +705,13 @@ function BatchPanel({
 
           {loadingBatches && (
             <p className="empty-message">
-              Carregando lotes...
-            </p>
+              {t("Carregando lotes...")}</p>
           )}
 
           {!loadingBatches &&
             batches.length === 0 && (
               <p className="empty-message">
-                Nenhum lote cadastrado para
-                este produto.
-              </p>
+                {t("Nenhum lote cadastrado para este produto.")}</p>
             )}
 
           {!loadingBatches && (
@@ -768,8 +751,7 @@ function BatchPanel({
                     <div className="batch-quantity">
                       <div>
                         <span>
-                          Quantidade disponível
-                        </span>
+                          {t("Quantidade disponível")}</span>
 
                         <strong>
                           {batch.currentQuantity}{" "}
@@ -794,9 +776,7 @@ function BatchPanel({
 
                     <div className="batch-dates">
                       <span>
-                        Fabricação
-
-                        <strong>
+                        {t("Fabricação")}<strong>
                           {formatDate(
                             batch.manufactureDate,
                           )}
@@ -804,9 +784,7 @@ function BatchPanel({
                       </span>
 
                       <span>
-                        Validade
-
-                        <strong>
+                        {t("Validade")}<strong>
                           {formatDate(
                             batch.expirationDate,
                           )}
@@ -814,9 +792,7 @@ function BatchPanel({
                       </span>
 
                       <span>
-                        Quantidade inicial
-
-                        <strong>
+                        {t("Quantidade inicial")}<strong>
                           {batch.initialQuantity}
                         </strong>
                       </span>
@@ -835,12 +811,11 @@ function BatchPanel({
 
                       <div className="batch-origin-card__content">
                         <span>
-                          FORNECEDOR DE ORIGEM
-                        </span>
+                          {t("FORNECEDOR DE ORIGEM")}</span>
 
                         <strong>
                           {batch.supplierName ??
-                            "Origem não informada"}
+                            t("Origem não informada")}
                         </strong>
 
                         <small>
@@ -852,21 +827,18 @@ function BatchPanel({
 
                       <span className="batch-origin-card__status">
                         {batch.supplierId
-                          ? "Procedência vinculada"
-                          : "Origem pendente"}
+                          ? t("Procedência vinculada")
+                          : t("Origem pendente")}
                       </span>
                     </div>
 
                     <div className="batch-item__actions">
                       <div>
                         <span>
-                          PASSAPORTE DIGITAL
-                        </span>
+                          {t("PASSAPORTE DIGITAL")}</span>
 
                         <small>
-                          Consulta pública, mapa e
-                          QR Code
-                        </small>
+                          {t("Consulta pública, mapa e QR Code")}</small>
                       </div>
 
                       <a
@@ -874,11 +846,9 @@ function BatchPanel({
                         href={batchPassportPath(batch.id)}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label={`Abrir passaporte público do lote ${batch.batchCode}`}
+                        aria-label={msg`Abrir passaporte público do lote ${batch.batchCode}`}
                       >
-                        Ver passaporte
-
-                        <span aria-hidden="true">
+                        {t("Ver passaporte")}<span aria-hidden="true">
                           ↗
                         </span>
                       </a>

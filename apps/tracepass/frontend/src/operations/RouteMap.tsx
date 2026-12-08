@@ -1,3 +1,4 @@
+import { locale, t } from "../i18n";
 import { useEffect, useState } from "react";
 import { CircleMarker, MapContainer, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { LatLngTuple } from "leaflet";
@@ -15,7 +16,7 @@ function decodeShape(shape: string): LatLngTuple[] {
     let shift = 0;
     let chunk: number;
     do {
-      if (index >= shape.length || shift > 30) throw new Error("Geometria inválida.");
+      if (index >= shape.length || shift > 30) throw new Error(t("Geometria inválida."));
       chunk = shape.charCodeAt(index++) - 63;
       result |= (chunk & 31) << shift;
       shift += 5;
@@ -42,7 +43,7 @@ function loadRoute(key: string) {
     units: "kilometers", shape_format: "polyline6",
   }));
   const result = fetch(url, { signal: AbortSignal.timeout(12000) }).then(async (response) => {
-    if (!response.ok) throw new Error("Rota indisponível.");
+    if (!response.ok) throw new Error(t("Rota indisponível."));
     const { trip } = await response.json() as { trip: { legs: { shape: string }[]; summary?: { length: number; time?: number } } };
     return { lines: trip.legs.map((leg) => decodeShape(leg.shape)), km: trip.summary?.length, seconds: trip.summary?.time };
   }).catch((error) => { routes.delete(key); throw error; });
@@ -77,16 +78,16 @@ export default function RouteMap({ stops, selected, onPick, preview = false, sho
   }, [key, routeEnabled]);
   const result = route?.key === key ? route.data : undefined;
 
-  const routeKm = result?.km == null ? undefined : result.km.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " km";
-  const routeMinutes = result?.seconds == null ? undefined : Math.ceil(result.seconds / 60) + " min";
+  const routeKm = result?.km == null ? undefined : result.km.toLocaleString(locale, { maximumFractionDigits: 1 }) + t(" km");
+  const routeMinutes = result?.seconds == null ? undefined : Math.ceil(result.seconds / 60) + t(" min");
 
-  return <section className="ops-map" aria-label="Mapa do envio">
+  return <section className="ops-map" aria-label={t("Mapa do envio")}>
     <MapContainer center={[-23.55, -46.63]} zoom={6} scrollWheelZoom={false}>
       <TraceMapBase />
       <MapControls stops={stops} selected={selected} onPick={onPick} />
       {stops.map((stop) => <CircleMarker key={stop.id} center={[stop.lat, stop.lng]} radius={selected === stop.id ? 10 : 7}
         pathOptions={{ color: stop.confirmedAt ? "#166141" : "#a71949", fillColor: stop.confirmedAt ? "#48c68b" : "#ffb4cd", fillOpacity: 1 }}>
-        <Tooltip>{stop.name} · {stop.confirmedAt ? "Confirmado" : "Planejado"}</Tooltip>
+        <Tooltip>{t(stop.name)} · {stop.confirmedAt ? t("Confirmado") : t("Planejado")}</Tooltip>
       </CircleMarker>)}
       {showPlannedConnection && !result && stops.length > 1 && <Polyline
         positions={stops.map((stop): LatLngTuple => [stop.lat, stop.lng])}
@@ -97,10 +98,10 @@ export default function RouteMap({ stops, selected, onPick, preview = false, sho
       })}
     </MapContainer>
     {routeEnabled && <p aria-live="polite">
-      {result === undefined && (showPlannedConnection && window.location.protocol === "file:" ? "Ligação ilustrativa entre paradas." : "Calculando rota rodoviária…")}
-      {result === null && (showPlannedConnection ? "Rota rodoviária indisponível. Linha pontilhada indica a ligação entre as paradas." : "Rota rodoviária indisponível para esses pontos. As paradas permanecem no mapa.")}
-      {result && <>Trajeto rodoviário estimado{routeKm ? " · " + routeKm : ""} · Verde: pontos confirmados · Carmim: planejamento</>}
-      {result && showRouteMetrics && routeMinutes && <> · Tempo estimado {routeMinutes}</>}
+      {result === undefined && (showPlannedConnection && window.location.protocol === "file:" ? t("Ligação ilustrativa entre paradas.") : t("Calculando rota rodoviária…"))}
+      {result === null && (showPlannedConnection ? t("Rota rodoviária indisponível. Linha pontilhada indica a ligação entre as paradas.") : t("Rota rodoviária indisponível para esses pontos. As paradas permanecem no mapa."))}
+      {result && <>{t("Trajeto rodoviário estimado")}{routeKm ? " · " + routeKm : ""} {t("· Verde: pontos confirmados · Carmim: planejamento")}</>}
+      {result && showRouteMetrics && routeMinutes && <> {t("· Tempo estimado ")}{routeMinutes}</>}
     </p>}
   </section>;
 }

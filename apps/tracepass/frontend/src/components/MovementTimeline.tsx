@@ -1,3 +1,4 @@
+import { locale, t } from "../i18n";
 import { FeedbackToast } from "./Notifications";
 import SelectionContext from "./SelectionContext";
 import RecordActions from "./RecordActions";
@@ -78,16 +79,16 @@ type MovementTimelineProps = {
 };
 
 const movementLabels: Record<MovementType, string> = {
-  PRODUCTION: "Produção",
-  STORAGE: "Armazenamento",
-  DISPATCH: "Expedição",
-  IN_TRANSIT: "Em trânsito",
-  RECEIPT: "Recebimento",
-  QUALITY_CHECK: "Inspeção de qualidade",
-  BLOCK: "Bloqueio",
-  RELEASE: "Liberação",
-  ADJUSTMENT: "Ajuste",
-  COMPLETION: "Conclusão",
+  PRODUCTION: t("Produção"),
+  STORAGE: t("Armazenamento"),
+  DISPATCH: t("Expedição"),
+  IN_TRANSIT: t("Em trânsito"),
+  RECEIPT: t("Recebimento"),
+  QUALITY_CHECK: t("Inspeção de qualidade"),
+  BLOCK: t("Bloqueio"),
+  RELEASE: t("Liberação"),
+  ADJUSTMENT: t("Ajuste"),
+  COMPLETION: t("Conclusão"),
 };
 
 function createDefaultDateTime() {
@@ -174,7 +175,7 @@ function MovementTimeline({
       setProductsReady(true);
       setProducts([]);
       setMessageType("error");
-      setMessage("Não foi possível carregar os produtos.");
+      setMessage(t("Não foi possível carregar os produtos."));
     }
   }, [selectedCompanyId]);
 
@@ -225,7 +226,7 @@ function MovementTimeline({
       setBatchesReady(true);
       setBatches([]);
       setMessageType("error");
-      setMessage("Não foi possível carregar os lotes.");
+      setMessage(t("Não foi possível carregar os lotes."));
     }
   }, [selectedCompanyId, selectedProductId]);
 
@@ -279,7 +280,7 @@ function MovementTimeline({
     } catch {
       setMovements([]);
       setMessageType("error");
-      setMessage("Não foi possível carregar a linha do tempo.");
+      setMessage(t("Não foi possível carregar a linha do tempo."));
     } finally {
       setLoading(false);
     }
@@ -304,13 +305,13 @@ function MovementTimeline({
       !selectedBatchId
     ) {
       setMessageType("error");
-      setMessage("Selecione uma empresa, produto e lote.");
+      setMessage(t("Selecione uma empresa, produto e lote."));
       return;
     }
 
     if ((form.latitude || form.longitude) && !getPosition(form.latitude, form.longitude)) {
       setMessageType("error");
-      setMessage("Informe uma latitude e uma longitude válidas.");
+      setMessage(t("Informe uma latitude e uma longitude válidas."));
       return;
     }
 
@@ -354,7 +355,7 @@ function MovementTimeline({
       if (!response.ok) {
         throw new Error(
           responseData?.message ??
-            "Não foi possível registrar o evento",
+            t("Não foi possível registrar o evento"),
         );
       }
 
@@ -365,13 +366,13 @@ function MovementTimeline({
 
       setForm(createInitialForm());
       setMessageType("success");
-      setMessage("Evento adicionado à linha do tempo.");
+      setMessage(t("Evento adicionado à linha do tempo."));
     } catch (error) {
       setMessageType("error");
       setMessage(
         error instanceof Error
           ? error.message
-          : "Não foi possível registrar o evento.",
+          : t("Não foi possível registrar o evento."),
       );
     } finally {
       setSubmitting(false);
@@ -389,7 +390,7 @@ function MovementTimeline({
   }
 
   function formatDateTime(date: string) {
-    return new Intl.DateTimeFormat("pt-BR", {
+    return new Intl.DateTimeFormat(locale, {
       dateStyle: "short",
       timeStyle: "short",
     }).format(new Date(date));
@@ -408,17 +409,15 @@ function MovementTimeline({
     <section className="movement-module">
       <div className="movement-module__heading">
         <div>
-          <p>JORNADA RASTREÁVEL</p>
-          <h2>Linha do tempo</h2>
+          <p>{t("JORNADA RASTREÁVEL")}</p>
+          <h2>{t("Linha do tempo")}</h2>
           <span>
-            Eventos permanentes que contam a trajetória
-            completa do lote.
-          </span>
+            {t("Eventos permanentes que contam a trajetória completa do lote.")}</span>
         </div>
 
-        <SelectionContext title="Lote da movimentação" hint={companies.length === 0 ? "Cadastre uma empresa na etapa Empresas para continuar." : "Confira empresa, produto e lote. O novo evento será registrado neste lote."}>
+        <SelectionContext title={t("Lote da movimentação")} hint={companies.length === 0 ? t("Cadastre uma empresa na etapa Empresas para continuar.") : t("Confira empresa, produto e lote. O novo evento será registrado neste lote.")}>
           <label>
-            <span><b aria-hidden="true">1</b> Empresa</span>
+            <span><b aria-hidden="true">1</b> {t("Empresa")}</span>
             <select
               value={selectedCompanyId}
               disabled={companies.length === 0}
@@ -432,7 +431,7 @@ function MovementTimeline({
                 setBatchesReady(false);
               }}
             >
-              {companies.length === 0 && <option value="">Nenhuma empresa cadastrada</option>}
+              {companies.length === 0 && <option value="">{t("Nenhuma empresa cadastrada")}</option>}
               {companies.map((company) => (
                 <option
                   value={company.id}
@@ -445,7 +444,7 @@ function MovementTimeline({
           </label>
 
           <label>
-            <span><b aria-hidden="true">2</b> Produto</span>
+            <span><b aria-hidden="true">2</b> {t("Produto")}</span>
             <select
               value={selectedProductId}
               onChange={(event) => {
@@ -457,7 +456,7 @@ function MovementTimeline({
               disabled={!productsReady || products.length === 0}
             >
               {products.length === 0 && (
-                <option value="">{!selectedCompanyId ? "Escolha uma empresa primeiro" : !productsReady ? "Carregando produtos…" : "Nenhum produto nesta empresa"}</option>
+                <option value="">{!selectedCompanyId ? t("Escolha uma empresa primeiro") : !productsReady ? t("Carregando produtos…") : t("Nenhum produto nesta empresa")}</option>
               )}
 
               {products.map((product) => (
@@ -472,7 +471,7 @@ function MovementTimeline({
           </label>
 
           <label>
-            <span><b aria-hidden="true">3</b> Lote</span>
+            <span><b aria-hidden="true">3</b> {t("Lote")}</span>
             <select
               value={selectedBatchId}
               onChange={(event) =>
@@ -481,7 +480,7 @@ function MovementTimeline({
               disabled={!batchesReady || batches.length === 0}
             >
               {batches.length === 0 && (
-                <option value="">{!selectedProductId ? "Escolha um produto primeiro" : !batchesReady ? "Carregando lotes…" : "Nenhum lote neste produto"}</option>
+                <option value="">{!selectedProductId ? t("Escolha um produto primeiro") : !batchesReady ? t("Carregando lotes…") : t("Nenhum lote neste produto")}</option>
               )}
 
               {batches.map((batch) => (
@@ -501,15 +500,14 @@ function MovementTimeline({
         <article className="panel movement-form-panel">
           <div className="panel__header">
             <div>
-              <span>NOVO EVENTO</span>
-              <h3>Registrar movimentação</h3>
+              <span>{t("NOVO EVENTO")}</span>
+              <h3>{t("Registrar movimentação")}</h3>
             </div>
           </div>
 
           <form onSubmit={handleSubmit}>
             <label>
-              Tipo
-              <select
+              {t("Tipo")}<select
                 value={form.movementType}
                 onChange={(event) =>
                   updateForm(
@@ -529,21 +527,19 @@ function MovementTimeline({
             </label>
 
             <label>
-              Título
-              <input
+              {t("Título")}<input
                 value={form.title}
                 onChange={(event) =>
                   updateForm("title", event.target.value)
                 }
-                placeholder="Ex.: Lote enviado para transporte"
+                placeholder={t("Ex.: Lote enviado para transporte")}
                 maxLength={120}
                 required
               />
             </label>
 
             <label>
-              Local
-              <input
+              {t("Local")}<input
                 value={form.locationName}
                 onChange={(event) =>
                   updateForm(
@@ -551,14 +547,13 @@ function MovementTimeline({
                     event.target.value,
                   )
                 }
-                placeholder="Ex.: Centro de distribuição"
+                placeholder={t("Ex.: Centro de distribuição")}
                 maxLength={160}
               />
             </label>
 
             <label>
-              Responsável
-              <input
+              {t("Responsável")}<input
                 value={form.responsibleName}
                 onChange={(event) =>
                   updateForm(
@@ -566,15 +561,14 @@ function MovementTimeline({
                     event.target.value,
                   )
                 }
-                placeholder="Ex.: Equipe logística"
+                placeholder={t("Ex.: Equipe logística")}
                 maxLength={120}
               />
             </label>
 
             <div className="movement-form__row">
               <label>
-                Quantidade
-                <input
+                {t("Quantidade")}<input
                   type="number"
                   value={form.quantity}
                   onChange={(event) =>
@@ -589,8 +583,7 @@ function MovementTimeline({
               </label>
 
               <label>
-                Data e horário
-                <input
+                {t("Data e horário")}<input
                   type="datetime-local"
                   value={form.occurredAt}
                   onChange={(event) =>
@@ -615,8 +608,7 @@ function MovementTimeline({
             />
 
             <label>
-              Descrição
-              <textarea
+              {t("Descrição")}<textarea
                 value={form.description}
                 onChange={(event) =>
                   updateForm(
@@ -624,7 +616,7 @@ function MovementTimeline({
                     event.target.value,
                   )
                 }
-                placeholder="Descreva o que aconteceu"
+                placeholder={t("Descreva o que aconteceu")}
                 maxLength={500}
                 rows={4}
               />
@@ -636,8 +628,8 @@ function MovementTimeline({
               disabled={submitting || !selectedBatchId}
             >
               {submitting
-                ? "Registrando..."
-                : "Adicionar evento"}
+                ? t("Registrando...")
+                : t("Adicionar evento")}
             </button>
 
             <FeedbackToast message={message} tone={messageType} />
@@ -647,8 +639,8 @@ function MovementTimeline({
         <article className="panel timeline-panel">
           <div className="panel__header">
             <div>
-              <span>HISTÓRICO AUDITÁVEL</span>
-              <h3>Jornada do lote</h3>
+              <span>{t("HISTÓRICO AUDITÁVEL")}</span>
+              <h3>{t("Jornada do lote")}</h3>
             </div>
 
             <strong>{movements.length}</strong>
@@ -656,14 +648,12 @@ function MovementTimeline({
 
           {loading && (
             <p className="empty-message">
-              Carregando eventos...
-            </p>
+              {t("Carregando eventos...")}</p>
           )}
 
           {!loading && movements.length === 0 && (
             <p className="empty-message">
-              Nenhuma movimentação registrada.
-            </p>
+              {t("Nenhuma movimentação registrada.")}</p>
           )}
 
           {!loading && (
@@ -703,8 +693,7 @@ function MovementTimeline({
                     <div className="timeline-item__metadata">
                       {movement.locationName && (
                         <span>
-                          Local
-                          <strong>
+                          {t("Local")}<strong>
                             {movement.locationName}
                           </strong>
                         </span>
@@ -712,8 +701,7 @@ function MovementTimeline({
 
                       {movement.responsibleName && (
                         <span>
-                          Responsável
-                          <strong>
+                          {t("Responsável")}<strong>
                             {movement.responsibleName}
                           </strong>
                         </span>
@@ -721,8 +709,7 @@ function MovementTimeline({
 
                       {movement.quantity && (
                         <span>
-                          Quantidade
-                          <strong>
+                          {t("Quantidade")}<strong>
                             {movement.quantity}
                           </strong>
                         </span>

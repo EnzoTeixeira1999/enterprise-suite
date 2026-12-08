@@ -1,3 +1,4 @@
+import { languageHref, t } from "../i18n";
 import TracePassMark from "../components/TracePassMark";
 import { useNotify } from "../components/notificationContext";
 import ShippingCatalog from "./shipping/ShippingCatalog";
@@ -23,10 +24,10 @@ type Editor = { kind: "catalog"; collection: Collection; row?: CatalogRow; conte
   | { kind: "shipment"; shipment?: Shipment; batchId?: string };
 
 const nav: { view: View; name: string }[] = [
-  { view: "companies", name: "Empresas e fornecedores" },
-  { view: "products", name: "Produtos" },
-  { view: "shipments", name: "Lotes de envio" },
-  { view: "hub", name: "Movimentações" },
+  { view: "companies", name: t("Empresas e fornecedores") },
+  { view: "products", name: t("Produtos") },
+  { view: "shipments", name: t("Lotes de envio") },
+  { view: "hub", name: t("Movimentações") },
 ];
 
 type Snapshot = Awaited<ReturnType<typeof loadOperations>>;
@@ -63,7 +64,7 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
       if (!reset) return;
       localEdits.current = false;
       setSnapshot({ workspace: seedOperations(true), revision: -1 });
-      notify("Demonstração reiniciada.", "success");
+      notify(t("Demonstração reiniciada."), "success");
       return;
     }
     const seq = ++loadSequence.current;
@@ -73,7 +74,7 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
       if (localEdits.current && !reset) {
         if (next.revision >= 0 && next.revision !== latest.current && next.revision !== lastPublicationNotice.current) {
           lastPublicationNotice.current = next.revision;
-          notify("Há uma nova versão publicada. Recarregue quando terminar seu teste.");
+          notify(t("Há uma nova versão publicada. Recarregue quando terminar seu teste."));
         }
         return;
       }
@@ -88,7 +89,7 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
       lastPublicationNotice.current = undefined;
       if (reset) {
         localEdits.current = false;
-        notify("Dados recarregados.", "success");
+        notify(t("Dados recarregados."), "success");
       }
     } catch (err) {
       if (seq !== loadSequence.current) return;
@@ -96,7 +97,7 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
       if (initialLoad) setLoadFailed(true);
       if (reset || (initialLoad && !firstLoadWarning.current)) {
         firstLoadWarning.current = true;
-        notify(err instanceof Error ? err.message : "Falha ao carregar os dados.", "error");
+        notify(err instanceof Error ? err.message : t("Falha ao carregar os dados."), "error");
       }
     }
   }, [admin, guided, notify]);
@@ -133,7 +134,7 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
 
   function backToMovements() {
     if (showIntroduction && window.location.protocol !== "file:") {
-      window.location.assign(demoWorkspacePath);
+      window.location.assign(languageHref(demoWorkspacePath));
       return;
     }
     setShowIntroduction(false);
@@ -175,10 +176,10 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
       else localEdits.current = true;
       latest.current = admin ? revision + 1 : revision;
       setSnapshot({ revision: latest.current, workspace: draft });
-      notify(successMessage ?? (admin ? "Alteração publicada na demonstração." : "Alteração aplicada nesta sessão."), "success");
+      notify(successMessage ?? (admin ? t("Alteração publicada na demonstração.") : t("Alteração aplicada nesta sessão.")), "success");
       return true;
     } catch (err) {
-      notify(err instanceof Error ? err.message : "Falha ao salvar.", "error");
+      notify(err instanceof Error ? err.message : t("Falha ao salvar."), "error");
       return false;
     } finally {
       pending.current = false;
@@ -202,7 +203,7 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
   async function archiveShipment(id: string) {
     if (await save((draft) => {
       const row = visibleShipments(draft).find((item) => item.id === id);
-      if (!row) throw new Error("Remessa ativa não encontrada.");
+      if (!row) throw new Error(t("Remessa ativa não encontrada."));
       const at = new Date().toISOString();
       row.archivedAt = at;
       row.history.push({ at, label: "Remessa arquivada" });
@@ -228,34 +229,34 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
   return <main className={productPage ? "ops ops--parties ops--products" : shippingPage ? "ops ops--parties ops--shipping" : movementPage ? "ops ops--parties ops--movements" : partyPage ? "ops ops--parties" : "ops"}>
     <aside className="ops-sidebar" data-menu-open={mobileNav}>
       <div className="ops-sidebar-header">
-        <a className="ops-logo" href={window.location.protocol === "file:" ? "#inicio" : "/"}><TracePassMark /> TracePass</a>
+        <a className="ops-logo" href={window.location.protocol === "file:" ? "#inicio" : languageHref("/")}><TracePassMark /> TracePass</a>
         <button className="ops-mobile-menu" type="button" aria-expanded={mobileNav} aria-controls="tracepass-sections"
-          onClick={() => setMobileNav(!mobileNav)}>Menu</button>
+          onClick={() => setMobileNav(!mobileNav)}>{t("Menu")}</button>
       </div>
-      <p className="ops-meta">Central operacional</p>
-      <nav id="tracepass-sections" aria-label="Áreas do TracePass">
+      <p className="ops-meta">{t("Central operacional")}</p>
+      <nav id="tracepass-sections" aria-label={t("Áreas do TracePass")}>
         {nav.map((item) => <button type="button" key={item.view} aria-current={view === item.view ? "page" : undefined} onClick={() => navigate(item.view)}>{catalogPage && <PartyIcon name={partyIcons[item.view]} />}{item.name}</button>)}
       </nav>
       <div className="ops-sidebar-foot">
-        {admin && <button type="button" disabled={!workspace || saving} onClick={() => setShowReset(true)}>Gerenciar base publicada</button>}
-        {onClassic && <button type="button" onClick={onClassic}>Ocorrências e auditoria</button>}
-        <button type="button" onClick={onExit}>{catalogPage && <PartyIcon name="exit" />}Sair para o início</button>
+        {admin && <button type="button" disabled={!workspace || saving} onClick={() => setShowReset(true)}>{t("Gerenciar base publicada")}</button>}
+        {onClassic && <button type="button" onClick={onClassic}>{t("Ocorrências e auditoria")}</button>}
+        <button type="button" onClick={onExit}>{catalogPage && <PartyIcon name="exit" />}{t("Sair para o início")}</button>
       </div>
     </aside>
     {admin && showReset && snapshot && <WorkspaceResetDialog
       workspace={snapshot.workspace} revision={snapshot.revision} busy={saving} onClose={() => setShowReset(false)}
       onReplace={async (replacement, action) => {
-        if (!await save(() => replacement, action === "reset" ? "Base publicada zerada." : "Base publicada restaurada.")) return false;
+        if (!await save(() => replacement, action === "reset" ? t("Base publicada zerada.") : t("Base publicada restaurada."))) return false;
         setShowReset(false);
         navigate("companies");
         return true;
       }} />}
     <div className="ops-main">
       {!catalogPage && <div className="ops-topline">
-        <span>{admin ? "O que você salvar fica disponível na demonstração pública." : "Alterações de teste duram até você sair ou recarregar."}</span>
-        <button type="button" disabled={saving} onClick={() => void refresh(true)}>{localEdits.current ? "Descartar teste e recarregar" : "Atualizar dados"}</button>
+        <span>{admin ? t("O que você salvar fica disponível na demonstração pública.") : t("Alterações de teste duram até você sair ou recarregar.")}</span>
+        <button type="button" disabled={saving} onClick={() => void refresh(true)}>{localEdits.current ? t("Descartar teste e recarregar") : t("Atualizar dados")}</button>
       </div>}
-      {!workspace && !loadFailed && <p role="status">Carregando os dados…</p>}
+      {!workspace && !loadFailed && <p role="status">{t("Carregando os dados…")}</p>}
       {partyPage && <PartyCatalog workspace={workspace} admin={admin} saving={saving} dirty={localEdits.current}
         hidden={!!editor} tab={partyTab} selection={profile} onSelect={setProfile} onTab={setPartyTab} onRefresh={() => void refresh(true)}
         onCreate={() => setEditor({ kind: "catalog", collection: hasCompany ? partyTab : "companies" })}
@@ -290,7 +291,7 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
         {(productId || editor) && <button type="button" onClick={() => {
           if (editor) setEditor(undefined);
           else { setProfile(undefined); setSelected(""); if (productId) setProductReviewId(productId); setProductId(""); setRecentBatch(""); }
-        }}>← Voltar</button>}
+        }}>{t("← Voltar")}</button>}
         {editor?.kind === "catalog" && <CatalogForm key={editor.collection + (editor.row?.id ?? "")} collection={editor.collection}
           row={editor.row} context={editor.context} workspace={workspace} onSave={save} onSaved={catalogSaved} onCancel={() => setEditor(undefined)} saving={saving}
           onArchive={editor.row ? () => archiveCatalog(editor.collection, editor.row!) : undefined} />}

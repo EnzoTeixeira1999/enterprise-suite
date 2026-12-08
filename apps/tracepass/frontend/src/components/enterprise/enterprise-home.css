@@ -112,6 +112,49 @@
   background: #401322;
   border-color: #ff5577;
 }
+.trace-enterprise .ent-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(5px, 1vw, 16px);
+}
+.trace-enterprise .ent-languages {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid #734151;
+  border-radius: calc(10 * var(--u));
+  background: #100f12;
+}
+.trace-enterprise .ent-languages a {
+  display: grid;
+  min-height: 42px;
+  min-width: 38px;
+  place-items: center;
+  color: #eadde1;
+  font-size: .75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.trace-enterprise .ent-languages a:is(:hover, [aria-current]) {
+  background: #401322;
+  color: #fff;
+}
+.trace-enterprise .ent-languages a:focus-visible {
+  outline: 2px solid #ff88a4;
+  outline-offset: -3px;
+}
+@media (max-width: 390px) {
+  .trace-enterprise .ent-header .ent-brand {
+    --tracepass-mark-size: 31px;
+    gap: 5px;
+    font-size: 17px;
+  }
+  .trace-enterprise .ent-header .ent-admin {
+    padding: 8px 6px;
+    font-size: .68rem;
+  }
+  .trace-enterprise .ent-languages a { min-width: 30px; }
+}
 .trace-enterprise .ent-content {
   width: 89.5%;
   max-width: 1740px;

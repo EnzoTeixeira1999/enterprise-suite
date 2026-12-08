@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { FeedbackToast } from "./Notifications";
 import {
   useState,
@@ -72,14 +73,14 @@ function BatchReleaseCard({
     ) {
       setMessageType("error");
       setMessage(
-        "Selecione um lote antes de realizar a liberação.",
+        t("Selecione um lote antes de realizar a liberação."),
       );
       return;
     }
 
     if ((latitude || longitude) && !getPosition(latitude, longitude)) {
       setMessageType("error");
-      setMessage("Informe uma latitude e uma longitude válidas.");
+      setMessage(t("Informe uma latitude e uma longitude válidas."));
       return;
     }
 
@@ -117,7 +118,7 @@ function BatchReleaseCard({
       if (!response.ok) {
         throw new Error(
           responseData?.message ??
-            "Não foi possível liberar o lote.",
+            t("Não foi possível liberar o lote."),
         );
       }
 
@@ -129,7 +130,7 @@ function BatchReleaseCard({
 
       setMessageType("success");
       setMessage(
-        "Lote liberado e evento registrado na linha do tempo.",
+        t("Lote liberado e evento registrado na linha do tempo."),
       );
 
       onReleased();
@@ -138,7 +139,7 @@ function BatchReleaseCard({
       setMessage(
         requestError instanceof Error
           ? requestError.message
-          : "Não foi possível liberar o lote.",
+          : t("Não foi possível liberar o lote."),
       );
     } finally {
       setSubmitting(false);
@@ -153,17 +154,15 @@ function BatchReleaseCard({
         </span>
 
         <div>
-          <p>CONTROLE DE LIBERAÇÃO</p>
+          <p>{t("CONTROLE DE LIBERAÇÃO")}</p>
 
-          <h3>Lote em operação</h3>
+          <h3>{t("Lote em operação")}</h3>
 
           <span>
-            O lote {batchCode} não possui uma
-            liberação pendente.
-          </span>
+            {t("O lote ")}{batchCode} {t("não possui uma liberação pendente.")}</span>
         </div>
 
-        <strong>Operação normal</strong>
+        <strong>{t("Operação normal")}</strong>
       </section>
     );
   }
@@ -176,24 +175,21 @@ function BatchReleaseCard({
         </span>
 
         <div>
-          <p>LIBERAÇÃO INDISPONÍVEL</p>
+          <p>{t("LIBERAÇÃO INDISPONÍVEL")}</p>
 
           <h3>
-            Tratamento de ocorrências pendente
-          </h3>
+            {t("Tratamento de ocorrências pendente")}</h3>
 
           <span>
-            Resolva todas as ocorrências do lote{" "}
-            {batchCode} antes de solicitar a
-            liberação.
-          </span>
+            {t("Resolva todas as ocorrências do lote")}{" "}
+            {batchCode} {t("antes de solicitar a liberação.")}</span>
         </div>
 
         <strong>
           {unresolvedIncidents}{" "}
           {unresolvedIncidents === 1
-            ? "pendência"
-            : "pendências"}
+            ? t("pendência")
+            : t("pendências")}
         </strong>
       </section>
     );
@@ -203,21 +199,17 @@ function BatchReleaseCard({
     <section className="batch-release-workspace">
       <div className="batch-release-workspace__heading">
         <div>
-          <p>LIBERAÇÃO CONTROLADA</p>
+          <p>{t("LIBERAÇÃO CONTROLADA")}</p>
 
           <h3>
-            Autorizar retorno à operação
-          </h3>
+            {t("Autorizar retorno à operação")}</h3>
 
           <span>
-            Todas as ocorrências do lote{" "}
-            <strong>{batchCode}</strong> foram
-            resolvidas. Registre a autorização
-            final.
-          </span>
+            {t("Todas as ocorrências do lote")}{" "}
+            <strong>{batchCode}</strong> {t("foram resolvidas. Registre a autorização final.")}</span>
         </div>
 
-        <span>Aguardando autorização</span>
+        <span>{t("Aguardando autorização")}</span>
       </div>
 
       <form
@@ -226,9 +218,7 @@ function BatchReleaseCard({
       >
         <div className="batch-release-form__fields">
           <label>
-            Responsável pela liberação
-
-            <input
+            {t("Responsável pela liberação")}<input
               type="text"
               value={releasedBy}
               onChange={(event) =>
@@ -236,16 +226,14 @@ function BatchReleaseCard({
                   event.target.value,
                 )
               }
-              placeholder="Ex.: Equipe de Qualidade"
+              placeholder={t("Ex.: Equipe de Qualidade")}
               maxLength={120}
               required
             />
           </label>
 
           <label>
-            Local da liberação
-
-            <input
+            {t("Local da liberação")}<input
               type="text"
               value={locationName}
               onChange={(event) =>
@@ -253,22 +241,20 @@ function BatchReleaseCard({
                   event.target.value,
                 )
               }
-              placeholder="Ex.: Centro de distribuição"
+              placeholder={t("Ex.: Centro de distribuição")}
               maxLength={160}
             />
           </label>
 
           <label className="batch-release-form__notes">
-            Justificativa e ações realizadas
-
-            <textarea
+            {t("Justificativa e ações realizadas")}<textarea
               value={releaseNotes}
               onChange={(event) =>
                 setReleaseNotes(
                   event.target.value,
                 )
               }
-              placeholder="Descreva a inspeção e as ações que permitiram liberar o lote"
+              placeholder={t("Descreva a inspeção e as ações que permitiram liberar o lote")}
               maxLength={500}
               rows={5}
               required
@@ -280,8 +266,8 @@ function BatchReleaseCard({
             disabled={submitting}
           >
             {submitting
-              ? "Registrando liberação..."
-              : "Autorizar liberação do lote"}
+              ? t("Registrando liberação...")
+              : t("Autorizar liberação do lote")}
           </button>
 
           <FeedbackToast message={message} tone={messageType} />
@@ -289,12 +275,10 @@ function BatchReleaseCard({
 
         <div className="batch-release-form__location">
           <div>
-            <p>LOCALIZAÇÃO DO EVENTO</p>
+            <p>{t("LOCALIZAÇÃO DO EVENTO")}</p>
 
             <span>
-              Opcional: marque no mapa onde a
-              liberação foi autorizada.
-            </span>
+              {t("Opcional: marque no mapa onde a liberação foi autorizada.")}</span>
           </div>
 
           <LocationPicker

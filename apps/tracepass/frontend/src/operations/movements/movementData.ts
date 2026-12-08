@@ -1,6 +1,7 @@
+import { locale, t } from "../../i18n";
 import { shipmentProgress, statusOf, type Shipment } from "../model";
 
-export const movementStages = ["Planejamento", "Separação", "Embalagem", "Expedição", "Transporte", "Recebimento"] as const;
+export const movementStages = [t("Planejamento"), t("Separação"), t("Embalagem"), t("Expedição"), t("Transporte"), t("Recebimento")] as const;
 
 export function movementStagesFor(shipment: Shipment) {
   const { current, times, legacy } = shipmentProgress(shipment);
@@ -20,8 +21,8 @@ export function confirmedStops(shipment: Shipment) {
 }
 
 export const movementFilters = [
-  ["all", "Todos"], ["active", "Em andamento"], ["done", "Concluídas"],
-  ["incident", "Com ocorrências"], ["stops", "Com paradas confirmadas"], ["waiting", "Não enviados"], ["transit", "Em trânsito"],
+  ["all", t("Todos")], ["active", t("Em andamento")], ["done", t("Concluídas")],
+  ["incident", t("Com ocorrências")], ["stops", t("Com paradas confirmadas")], ["waiting", t("Não enviados")], ["transit", t("Em trânsito")],
 ] as const;
 
 export type MovementFilter = typeof movementFilters[number][0];
@@ -40,5 +41,5 @@ export function matchesMovementFilter(shipment: Shipment, filter: MovementFilter
 }
 
 export function movementSearchKey(text: string) {
-  return text.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/\p{Diacritic}/gu, "");
+  return text.toLocaleLowerCase(locale).normalize("NFD").replace(/\p{Diacritic}/gu, "");
 }

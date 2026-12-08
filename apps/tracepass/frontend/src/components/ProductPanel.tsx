@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { FeedbackToast } from "./Notifications";
 import SelectionContext from "./SelectionContext";
 import RecordActions from "./RecordActions";
@@ -52,11 +53,11 @@ const initialForm: ProductForm = {
 };
 
 const unitLabels: Record<ProductUnit, string> = {
-  UNIT: "Unidade",
-  KG: "Quilograma",
-  LITER: "Litro",
-  BOX: "Caixa",
-  METER: "Metro",
+  UNIT: t("Unidade"),
+  KG: t("Quilograma"),
+  LITER: t("Litro"),
+  BOX: t("Caixa"),
+  METER: t("Metro"),
 };
 
 function ProductPanel({ companies }: ProductPanelProps) {
@@ -101,7 +102,7 @@ function ProductPanel({ companies }: ProductPanelProps) {
       );
 
       if (!response.ok) {
-        throw new Error("Não foi possível carregar os produtos");
+        throw new Error(t("Não foi possível carregar os produtos"));
       }
 
       const data: Product[] = await response.json();
@@ -109,7 +110,7 @@ function ProductPanel({ companies }: ProductPanelProps) {
     } catch {
       setMessageType("error");
       setMessage(
-        "Não foi possível consultar os produtos da empresa.",
+        t("Não foi possível consultar os produtos da empresa."),
       );
     } finally {
       setLoading(false);
@@ -125,7 +126,7 @@ function ProductPanel({ companies }: ProductPanelProps) {
 
     if (!selectedCompanyId) {
       setMessageType("error");
-      setMessage("Selecione uma empresa antes de cadastrar.");
+      setMessage(t("Selecione uma empresa antes de cadastrar."));
       return;
     }
 
@@ -149,7 +150,7 @@ function ProductPanel({ companies }: ProductPanelProps) {
       if (!response.ok) {
         throw new Error(
           responseData?.message ??
-            "Não foi possível cadastrar o produto",
+            t("Não foi possível cadastrar o produto"),
         );
       }
 
@@ -160,13 +161,13 @@ function ProductPanel({ companies }: ProductPanelProps) {
 
       setForm(initialForm);
       setMessageType("success");
-      setMessage("Produto cadastrado com sucesso.");
+      setMessage(t("Produto cadastrado com sucesso."));
     } catch (error) {
       setMessageType("error");
       setMessage(
         error instanceof Error
           ? error.message
-          : "Não foi possível cadastrar o produto.",
+          : t("Não foi possível cadastrar o produto."),
       );
     } finally {
       setSubmitting(false);
@@ -187,18 +188,15 @@ function ProductPanel({ companies }: ProductPanelProps) {
     <section className="product-module">
       <div className="product-module__heading">
         <div>
-          <p>CATÁLOGO RASTREÁVEL</p>
-          <h2>Produtos</h2>
+          <p>{t("CATÁLOGO RASTREÁVEL")}</p>
+          <h2>{t("Produtos")}</h2>
           <span>
-            Cadastre os itens que receberão lotes e histórico de
-            movimentações.
-          </span>
+            {t("Cadastre os itens que receberão lotes e histórico de movimentações.")}</span>
         </div>
 
-        <SelectionContext title="Empresa do catálogo" hint={companies.length === 0 ? "Cadastre uma empresa na etapa Empresas para continuar." : "Os produtos cadastrados e a lista abaixo pertencem à empresa exibida."}>
+        <SelectionContext title={t("Empresa do catálogo")} hint={companies.length === 0 ? t("Cadastre uma empresa na etapa Empresas para continuar.") : t("Os produtos cadastrados e a lista abaixo pertencem à empresa exibida.")}>
           <label>
-            Empresa
-            <select
+            {t("Empresa")}<select
               value={selectedCompanyId}
               disabled={companies.length === 0}
               onChange={(event) =>
@@ -206,7 +204,7 @@ function ProductPanel({ companies }: ProductPanelProps) {
               }
             >
               {companies.length === 0 && (
-                <option value="">Nenhuma empresa cadastrada</option>
+                <option value="">{t("Nenhuma empresa cadastrada")}</option>
               )}
 
               {companies.map((company) => (
@@ -223,8 +221,8 @@ function ProductPanel({ companies }: ProductPanelProps) {
         <article className="panel product-form-panel">
           <div className="panel__header">
             <div>
-              <span>NOVO PRODUTO</span>
-              <h3>Adicionar ao catálogo</h3>
+              <span>{t("NOVO PRODUTO")}</span>
+              <h3>{t("Adicionar ao catálogo")}</h3>
             </div>
           </div>
 
@@ -237,42 +235,39 @@ function ProductPanel({ companies }: ProductPanelProps) {
                 onChange={(event) =>
                   updateForm("sku", event.target.value)
                 }
-                placeholder="Ex.: SENSOR-TEMP-001"
+                placeholder={t("Ex.: SENSOR-TEMP-001")}
                 maxLength={64}
                 required
               />
             </label>
 
             <label>
-              Nome do produto
-              <input
+              {t("Nome do produto")}<input
                 type="text"
                 value={form.name}
                 onChange={(event) =>
                   updateForm("name", event.target.value)
                 }
-                placeholder="Ex.: Sensor de temperatura"
+                placeholder={t("Ex.: Sensor de temperatura")}
                 maxLength={160}
                 required
               />
             </label>
 
             <label>
-              Categoria
-              <input
+              {t("Categoria")}<input
                 type="text"
                 value={form.category}
                 onChange={(event) =>
                   updateForm("category", event.target.value)
                 }
-                placeholder="Ex.: Monitoramento"
+                placeholder={t("Ex.: Monitoramento")}
                 maxLength={100}
               />
             </label>
 
             <label>
-              Unidade
-              <select
+              {t("Unidade")}<select
                 value={form.unit}
                 onChange={(event) =>
                   updateForm("unit", event.target.value)
@@ -289,13 +284,12 @@ function ProductPanel({ companies }: ProductPanelProps) {
             </label>
 
             <label>
-              Descrição
-              <textarea
+              {t("Descrição")}<textarea
                 value={form.description}
                 onChange={(event) =>
                   updateForm("description", event.target.value)
                 }
-                placeholder="Descreva a finalidade do produto"
+                placeholder={t("Descreva a finalidade do produto")}
                 maxLength={500}
                 rows={4}
               />
@@ -306,7 +300,7 @@ function ProductPanel({ companies }: ProductPanelProps) {
               type="submit"
               disabled={submitting || !selectedCompanyId}
             >
-              {submitting ? "Cadastrando..." : "Cadastrar produto"}
+              {submitting ? t("Cadastrando...") : t("Cadastrar produto")}
             </button>
 
             <FeedbackToast message={message} tone={messageType} />
@@ -316,21 +310,20 @@ function ProductPanel({ companies }: ProductPanelProps) {
         <article className="panel product-list-panel">
           <div className="panel__header">
             <div>
-              <span>PRODUTOS RASTREADOS</span>
-              <h3>Catálogo da empresa</h3>
+              <span>{t("PRODUTOS RASTREADOS")}</span>
+              <h3>{t("Catálogo da empresa")}</h3>
             </div>
 
             <strong>{products.length}</strong>
           </div>
 
           {loading && (
-            <p className="empty-message">Carregando produtos...</p>
+            <p className="empty-message">{t("Carregando produtos...")}</p>
           )}
 
           {!loading && products.length === 0 && !message && (
             <p className="empty-message">
-              Nenhum produto cadastrado nesta empresa.
-            </p>
+              {t("Nenhum produto cadastrado nesta empresa.")}</p>
           )}
 
           {!loading && (
@@ -339,18 +332,18 @@ function ProductPanel({ companies }: ProductPanelProps) {
                 <article className="product-item" key={product.id}>
                   <div className="product-item__top">
                     <div>
-                      <span>{product.category ?? "Sem categoria"}</span>
+                      <span>{product.category ?? t("Sem categoria")}</span>
                       <h4>{product.name}</h4>
                     </div>
 
                     <span className={"company-status company-status--" + (product.status === "ACTIVE" ? "active" : "inactive")}>
-                      {{ ACTIVE: "Ativo", INACTIVE: "Inativo", DISCONTINUED: "Descontinuado" }[product.status]}
+                      {{ ACTIVE: t("Ativo"), INACTIVE: t("Inativo"), DISCONTINUED: t("Descontinuado") }[product.status]}
                     </span>
                   </div>
 
                   <p>
                     {product.description ??
-                      "Produto sem descrição cadastrada."}
+                      t("Produto sem descrição cadastrada.")}
                   </p>
 
                   <div className="product-item__details">
@@ -360,13 +353,11 @@ function ProductPanel({ companies }: ProductPanelProps) {
                     </span>
 
                     <span>
-                      Unidade
-                      <strong>{unitLabels[product.unit]}</strong>
+                      {t("Unidade")}<strong>{unitLabels[product.unit]}</strong>
                     </span>
 
                     <span>
-                      Empresa
-                      <strong>{product.companyName}</strong>
+                      {t("Empresa")}<strong>{product.companyName}</strong>
                     </span>
                   </div>
                   <RecordActions entity="products" record={product} name={product.name}

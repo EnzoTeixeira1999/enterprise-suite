@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import TracePassMark from "../components/TracePassMark";
 import { useState, type ReactNode } from "react";
 import type { Workspace } from "../services/demoWorkspace";
@@ -11,7 +12,7 @@ export function Photo({ row, className = "" }: { row?: CatalogRow; className?: s
   const [failedUrl, setFailedUrl] = useState("");
   return <div className={"ops-photo " + className}>
     {(/^https:\/\//i.test(url) || /^data:image\/jpeg;base64,[a-z0-9+/]+=*$/i.test(url)) && url !== failedUrl
-      ? <img src={url} alt={title ? "Foto de " + title : "Foto selecionada"} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedUrl(url)} />
+      ? <img src={url} alt={title ? t("Foto de ") + title : t("Foto selecionada")} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedUrl(url)} />
       : title ? <span aria-hidden="true">{title.slice(0, 2).toUpperCase()}</span> : <TracePassMark />}
   </div>;
 }
@@ -43,8 +44,8 @@ export function ProductCard({ product, workspace, children, actions, hideTitle =
   const supplier = workspace.suppliers.find((row) => row.id === product.supplierId || (supplierIds.size === 1 && supplierIds.has(row.id)));
   const metadata = [valueOf(product.sku), valueOf(product.brand), titleOf(company)].filter(Boolean).join(" · ");
   return <CompactCard row={product} title={hideTitle ? undefined : titleOf(product)} subtitle={metadata} actions={actions}>
-    <p>{supplier ? titleOf(supplier) : supplierIds.size ? "Fornecimento por lote" : "Fabricação própria"}</p>
-    {hideTitle && Boolean(product.description) && <p>{valueOf(product.description)}</p>}
+    <p>{supplier ? titleOf(supplier) : supplierIds.size ? t("Fornecimento por lote") : t("Fabricação própria")}</p>
+    {hideTitle && Boolean(product.description) && <p>{t(valueOf(product.description))}</p>}
     {children}
   </CompactCard>;
 }
@@ -54,9 +55,9 @@ export function Status({ shipment }: { shipment: Shipment }) {
 }
 
 export function Roadmap({ shipment }: { shipment: Shipment }) {
-  return <ol className="ops-roadmap" aria-label="Roteiro do envio">
+  return <ol className="ops-roadmap" aria-label={t("Roteiro do envio")}>
     {shipment.stops.map((stop) => <li key={stop.id} data-done={!!stop.confirmedAt}>
-      <span>{stop.name}</span><small>{stop.confirmedAt ? "Confirmado" : "Planejado"}</small>
+      <span>{t(stop.name)}</span><small>{stop.confirmedAt ? t("Confirmado") : t("Planejado")}</small>
     </li>)}
   </ol>;
 }

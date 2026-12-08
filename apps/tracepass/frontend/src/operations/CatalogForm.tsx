@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import ArchiveAction from "./ArchiveAction";
 import PhotoField from "./PhotoField";
 import { useRef, useState, type FormEvent } from "react";
@@ -16,25 +17,25 @@ function BatchFields({ row }: { row?: CatalogRow }) {
   const today = dateInput().slice(0, 10);
   const [manufactureDate, setManufactureDate] = useState(valueOf(row?.manufactureDate));
   return <>
-    <label>Código de fabricação<input name="batchCode" required defaultValue={valueOf(row?.batchCode)} /></label>
+    <label>{t("Código de fabricação")}<input name="batchCode" required defaultValue={valueOf(row?.batchCode)} /></label>
     <div className="ops-date-field">
-      <label>Fabricação<input name="manufactureDate" type="date" max={today} required
+      <label>{t("Fabricação")}<input name="manufactureDate" type="date" max={today} required
         value={manufactureDate} onChange={(event) => setManufactureDate(event.target.value)} /></label>
-      <button type="button" onClick={() => setManufactureDate(today)}>Usar data de hoje</button>
+      <button type="button" onClick={() => setManufactureDate(today)}>{t("Usar data de hoje")}</button>
     </div>
-    <label>Validade (opcional)<input name="expirationDate" type="date" defaultValue={valueOf(row?.expirationDate)} /></label>
-    {!row && <label>Quantidade original<input name="initialQuantity" type="number" min="0.001" step="0.001" required /></label>}
+    <label>{t("Validade (opcional)")}<input name="expirationDate" type="date" defaultValue={valueOf(row?.expirationDate)} /></label>
+    {!row && <label>{t("Quantidade original")}<input name="initialQuantity" type="number" min="0.001" step="0.001" required /></label>}
   </>;
 }
 
 function batchValues(fields: Record<string, string>, existing?: CatalogRow) {
-  if (!fields.batchCode || !fields.manufactureDate) throw new Error("Preencha o código e a data de fabricação.");
+  if (!fields.batchCode || !fields.manufactureDate) throw new Error(t("Preencha o código e a data de fabricação."));
   if (fields.expirationDate && fields.expirationDate < fields.manufactureDate) {
-    throw new Error("A validade deve ser igual ou posterior à fabricação.");
+    throw new Error(t("A validade deve ser igual ou posterior à fabricação."));
   }
   const quantity = Number(fields.initialQuantity ?? existing?.initialQuantity);
   if (!Number.isFinite(quantity) || quantity <= 0 || Math.abs(quantity * 1000 - Math.round(quantity * 1000)) > 1e-7) {
-    throw new Error("Informe uma quantidade positiva com até três casas decimais.");
+    throw new Error(t("Informe uma quantidade positiva com até três casas decimais."));
   }
   return {
     batchCode: fields.batchCode, manufactureDate: fields.manufactureDate,
@@ -86,32 +87,32 @@ export default function CatalogForm({ collection, row, context, workspace, onSav
     if (await onSave((next) => {
       const entries = next[collection];
       const existing = entries.find((entry) => entry.id === id);
-      if (row && !existing) throw new Error("O cadastro foi removido. Reabra o catálogo.");
+      if (row && !existing) throw new Error(t("O cadastro foi removido. Reabra o catálogo."));
       if (collection !== "companies" && !activeRows(next.companies).some((item) => item.id === companyId)) {
-        throw new Error("Escolha uma empresa ativa.");
+        throw new Error(t("Escolha uma empresa ativa."));
       }
       const data: CatalogRow = { status: "ACTIVE", createdAt: now, ...existing, ...fields, id, updatedAt: now };
       for (const key of ["supplierTradeName", "supplierLegalName"]) delete data[key];
       if (collection !== "batches") data.photoUrl = photo || null;
-      if (isParty && (!fields.tradeName || !fields.legalName)) throw new Error("Preencha o nome do perfil e a razão social.");
+      if (isParty && (!fields.tradeName || !fields.legalName)) throw new Error(t("Preencha o nome do perfil e a razão social."));
       if (collection === "products" || collection === "batches") {
-        if (external && !vendorId) throw new Error("Selecione ou cadastre o fornecedor.");
+        if (external && !vendorId) throw new Error(t("Selecione ou cadastre o fornecedor."));
         if (external && supplierId === "new") {
-          if (!fields.supplierTradeName || !fields.supplierLegalName) throw new Error("Preencha o nome e a razão social do fornecedor.");
+          if (!fields.supplierTradeName || !fields.supplierLegalName) throw new Error(t("Preencha o nome e a razão social do fornecedor."));
           next.suppliers.push({
             id: vendorId!, companyId, tradeName: fields.supplierTradeName, legalName: fields.supplierLegalName,
             status: "ACTIVE", createdAt: now, updatedAt: now,
           });
         } else if (vendorId && !activeRows(next.suppliers).some((item) => item.id === vendorId && item.companyId === companyId)
           && existing?.supplierId !== vendorId) {
-          throw new Error("Escolha um fornecedor ativo ligado à empresa.");
+          throw new Error(t("Escolha um fornecedor ativo ligado à empresa."));
         }
         data.supplierId = vendorId;
       }
       if (collection === "products") {
-        if (!fields.name || !fields.sku) throw new Error("Preencha o nome e o SKU.");
+        if (!fields.name || !fields.sku) throw new Error(t("Preencha o nome e o SKU."));
         if (entries.some((item) => item.id !== id && item.companyId === companyId && valueOf(item.sku).toLowerCase() === fields.sku.toLowerCase())) {
-          throw new Error("A empresa já tem um produto com esse SKU.");
+          throw new Error(t("A empresa já tem um produto com esse SKU."));
         }
         if (batchId) {
           next.batches.push({
@@ -121,9 +122,9 @@ export default function CatalogForm({ collection, row, context, workspace, onSav
         }
       }
       if (collection === "batches") {
-        if (!activeRows(next.products).some((item) => item.id === productId && item.companyId === companyId)) throw new Error("Escolha um produto ativo da empresa.");
+        if (!activeRows(next.products).some((item) => item.id === productId && item.companyId === companyId)) throw new Error(t("Escolha um produto ativo da empresa."));
         if (entries.some((item) => item.id !== id && item.productId === productId && valueOf(item.batchCode).toLowerCase() === fields.batchCode.toLowerCase())) {
-          throw new Error("O produto já tem esse código de fabricação.");
+          throw new Error(t("O produto já tem esse código de fabricação."));
         }
         Object.assign(data, batchValues(fields, existing), { productId });
       }
@@ -139,58 +140,58 @@ export default function CatalogForm({ collection, row, context, workspace, onSav
   }
 
   return <form className="ops-card ops-form" onSubmit={submit}>
-    <h2>{row ? "Editar" : "Cadastrar"} {collectionLabels[collection].toLowerCase()}</h2>
-    {firstBatch && <ol className="ops-steps ops-steps--catalog" aria-label="Cadastro do produto">
-      {["Dados do produto", "Primeiro lote de fabricação"].map((label, index) => <li key={label}
+    <h2>{row ? t("Editar") : t("Cadastrar")} {collectionLabels[collection].toLowerCase()}</h2>
+    {firstBatch && <ol className="ops-steps ops-steps--catalog" aria-label={t("Cadastro do produto")}>
+      {[t("Dados do produto"), t("Primeiro lote de fabricação")].map((label, index) => <li key={label}
         aria-current={index === step ? "step" : undefined} data-step={index === step ? "current" : index < step ? "done" : "pending"}>{label}</li>)}
     </ol>}
     <div className="ops-fields" hidden={firstBatch && step === 1} ref={firstStep}>
       {collection !== "companies" && (lockedCompany
-        ? <div><strong>Empresa</strong><p>{titleOf(company)}</p><input type="hidden" name="companyId" value={companyId} /></div>
-        : <label>Empresa<select name="companyId" required value={companyId} onChange={(event) => { setCompanyId(event.target.value); setSupplierId(""); }}>
-          <option value="">Selecione a empresa</option><Options rows={activeRows(workspace.companies)} />
+        ? <div><strong>{t("Empresa")}</strong><p>{titleOf(company)}</p><input type="hidden" name="companyId" value={companyId} /></div>
+        : <label>{t("Empresa")}<select name="companyId" required value={companyId} onChange={(event) => { setCompanyId(event.target.value); setSupplierId(""); }}>
+          <option value="">{t("Selecione a empresa")}</option><Options rows={activeRows(workspace.companies)} />
         </select></label>)}
       {isParty && <>
-        {field("tradeName", "Nome do perfil", true)}{field("legalName", "Razão social", true)}
-        {field("city", "Cidade")}{field("state", "Estado ou região")}{field("country", "País")}
-        {field("website", "Site", false, "url")}
-        <label className="ops-wide">Apresentação<textarea name="bio" defaultValue={valueOf(row?.bio)} /></label>
+        {field("tradeName", t("Nome do perfil"), true)}{field("legalName", t("Razão social"), true)}
+        {field("city", t("Cidade"))}{field("state", t("Estado ou região"))}{field("country", t("País"))}
+        {field("website", t("Site"), false, "url")}
+        <label className="ops-wide">{t("Apresentação")}<textarea name="bio" defaultValue={valueOf(row?.bio)} /></label>
       </>}
       {collection === "products" && <>
-        {field("name", "Nome", true)}{field("sku", "SKU", true)}{field("brand", "Marca")}{field("category", "Categoria")}
-        <label>Unidade<select name="unit" defaultValue={valueOf(row?.unit) || "UNIT"}>
-          <option value="UNIT">Unidade</option><option value="BOX">Caixa</option><option value="KG">Quilograma</option><option value="LITER">Litro</option><option value="METER">Metro</option>
+        {field("name", t("Nome"), true)}{field("sku", "SKU", true)}{field("brand", t("Marca"))}{field("category", t("Categoria"))}
+        <label>{t("Unidade")}<select name="unit" defaultValue={valueOf(row?.unit) || "UNIT"}>
+          <option value="UNIT">{t("Unidade")}</option><option value="BOX">{t("Caixa")}</option><option value="KG">{t("Quilograma")}</option><option value="LITER">{t("Litro")}</option><option value="METER">{t("Metro")}</option>
         </select></label>
-        <label className="ops-wide">Descrição<textarea name="description" defaultValue={valueOf(row?.description)} /></label>
+        <label className="ops-wide">{t("Descrição")}<textarea name="description" defaultValue={valueOf(row?.description)} /></label>
       </>}
-      {collection === "batches" && <><div><strong>Produto</strong><p>{titleOf(product)}</p></div><BatchFields row={row} /></>}
+      {collection === "batches" && <><div><strong>{t("Produto")}</strong><p>{titleOf(product)}</p></div><BatchFields row={row} /></>}
       {(collection === "products" || collection === "batches") && <>
-        <label>Origem<select value={external ? "partner" : "own"} onChange={(event) => setExternal(event.target.value === "partner")}>
-          <option value="own">Fabricação própria</option><option value="partner">Fornecido por parceiro</option>
+        <label>{t("Origem")}<select value={external ? "partner" : "own"} onChange={(event) => setExternal(event.target.value === "partner")}>
+          <option value="own">{t("Fabricação própria")}</option><option value="partner">{t("Fornecido por parceiro")}</option>
         </select></label>
-        {external && <label>Fornecedor<select required value={supplierId} onChange={(event) => setSupplierId(event.target.value)}>
-          <option value="">Selecione o fornecedor</option><Options rows={supplierOptions} />
-          {companyId && <option value="new">Cadastrar fornecedor</option>}
+        {external && <label>{t("Fornecedor")}<select required value={supplierId} onChange={(event) => setSupplierId(event.target.value)}>
+          <option value="">{t("Selecione o fornecedor")}</option><Options rows={supplierOptions} />
+          {companyId && <option value="new">{t("Cadastrar fornecedor")}</option>}
         </select></label>}
         {external && supplierId === "new" && <>
-          {field("supplierTradeName", "Nome do fornecedor", true)}
-          {field("supplierLegalName", "Razão social do fornecedor", true)}
+          {field("supplierTradeName", t("Nome do fornecedor"), true)}
+          {field("supplierLegalName", t("Razão social do fornecedor"), true)}
         </>}
       </>}
       {collection !== "batches" && <PhotoField source={photo} onChange={setPhoto} busy={photoBusy} onBusy={setPhotoBusy} />}
     </div>
     {firstBatch && <section className="ops-planning-step" hidden={step === 0}>
-      <h3 ref={batchHeading} tabIndex={-1}>Primeiro lote de fabricação</h3>
-      <p>Os dados do produto e do primeiro lote são salvos juntos.</p>
+      <h3 ref={batchHeading} tabIndex={-1}>{t("Primeiro lote de fabricação")}</h3>
+      <p>{t("Os dados do produto e do primeiro lote são salvos juntos.")}</p>
       <div className="ops-fields"><fieldset className="ops-wide ops-batch-fields" disabled={step === 0}><BatchFields /></fieldset></div>
     </section>}
     <div className="ops-actions">
       {firstBatch && step === 1 && <button type="button" onClick={() => {
         setStep(0);
         requestAnimationFrame(() => firstStep.current?.querySelector<HTMLElement>("select:not([disabled]), input:not([type=hidden])")?.focus());
-      }}>Voltar aos dados do produto</button>}
-      <button className="ops-primary" disabled={saving || photoBusy}>{firstBatch ? step === 0 ? "Continuar para o primeiro lote" : "Salvar produto e lote" : "Salvar"}</button>
-      <button type="button" onClick={onCancel}>Cancelar</button>
+      }}>{t("Voltar aos dados do produto")}</button>}
+      <button className="ops-primary" disabled={saving || photoBusy}>{firstBatch ? step === 0 ? t("Continuar para o primeiro lote") : t("Salvar produto e lote") : t("Salvar")}</button>
+      <button type="button" onClick={onCancel}>{t("Cancelar")}</button>
       {onArchive && <ArchiveAction busy={saving || photoBusy} onArchive={onArchive} />}
     </div>
   </form>;
