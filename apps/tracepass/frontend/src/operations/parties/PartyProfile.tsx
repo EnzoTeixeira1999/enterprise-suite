@@ -2,14 +2,13 @@ import { locale, t } from "../../i18n";
 import { useState } from "react";
 import type { Workspace } from "../../services/demoWorkspace";
 import { Photo, Status, type Profile } from "../Catalog";
-import { dateTime, titleOf, valueOf, type CatalogRow } from "../model";
+import { calendarDate, dateTime, titleOf, valueOf, type CatalogRow } from "../model";
 import PartyIcon from "./PartyIcon";
 import PartyTabs, { type PartyTab } from "./PartyTabs";
 import { locationOf, partyLinks, websiteOf, type Origin } from "./partyData";
 
 const formatNumber = new Intl.NumberFormat(locale);
-const dateLabel = (value: unknown) => /^\d{4}-\d{2}-\d{2}$/.test(valueOf(value))
-  ? valueOf(value).split("-").reverse().join("/") : "—";
+const dateLabel = (value: unknown) => calendarDate(value) || "—";
 
 function productOrigin(product: CatalogRow, batches: CatalogRow[]) {
   if (product.supplierId) return t("Fornecido por parceiro");
@@ -66,8 +65,8 @@ export default function PartyProfile({ profile, workspace, admin, onParty, onEdi
       <div className="party-profile-identity">
         <div className="party-profile-title">
           <h2>{titleOf(row)}</h2>
-          {row.status === "ACTIVE" && <span className="party-active">{t("Ativ")}{ownCompany ? "a" : "o"}</span>}
-          {row.status === "INACTIVE" && <span className="party-tag">{t("Inativ")}{ownCompany ? "a" : "o"}</span>}
+          {row.status === "ACTIVE" && <span className="party-active">{ownCompany ? t("Ativa") : t("Ativo")}</span>}
+          {row.status === "INACTIVE" && <span className="party-tag">{ownCompany ? t("Inativa") : t("Inativo")}</span>}
         </div>
         {Boolean(row.legalName) && <p><strong>{t("Razão social:")}</strong> {valueOf(row.legalName)}</p>}
         <div className="party-profile-meta">

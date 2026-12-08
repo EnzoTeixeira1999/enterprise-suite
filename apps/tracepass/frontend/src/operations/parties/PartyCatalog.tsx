@@ -74,7 +74,7 @@ function PartyCard({ row, profile, workspace, selected, onSelect }: {
       {site && <small><PartyIcon name="link" />{site.hostname}</small>}
     </span>
     <span className="party-card-facts">
-      <small><PartyIcon name="cube" />{products.length} {products.length === 1 ? "produto" : "produtos"}</small>
+      <small><PartyIcon name="cube" />{products.length} {products.length === 1 ? t("produto") : t("produtos")}</small>
       <span className="party-tag">{ownCompany ? t("Empresa responsável") : t("Fornecedor")}</span>
       <small><PartyIcon name="link" />{ownCompany
         ? suppliers.length + (suppliers.length === 1 ? t(" parceiro vinculado") : t(" parceiros vinculados"))

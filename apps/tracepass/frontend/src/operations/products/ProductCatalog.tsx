@@ -3,7 +3,7 @@ import TracePassMark from "../../components/TracePassMark";
 import { useRef, useState, type ComponentProps } from "react";
 import type { Workspace } from "../../services/demoWorkspace";
 import { Photo, Status } from "../Catalog";
-import { batchBalance, dateTime, titleOf, valueOf, type CatalogRow } from "../model";
+import { calendarDate, batchBalance, dateTime, titleOf, valueOf, type CatalogRow } from "../model";
 import PartyIcon from "../parties/PartyIcon";
 import PartyTabs, { type PartyTab } from "../parties/PartyTabs";
 import { websiteOf } from "../parties/partyData";
@@ -23,7 +23,7 @@ const flow: PartyTab[] = [
 ];
 const units: Record<string, string> = { UNIT: t("Unidade (un.)"), BOX: t("Caixa"), KG: t("Quilograma"), LITER: t("Litro"), METER: t("Metro") };
 const batchStatus: Record<string, string> = { REGISTERED: t("Registrado"), IN_TRANSIT: t("Em trânsito"), COMPLETED: t("Encerrado"), BLOCKED: t("Bloqueado"), RELEASED: t("Liberado"), IN_STORAGE: t("Em estoque") };
-const dateLabel = (value: unknown) => valueOf(value).split("-").reverse().join("/") || t("Não informada");
+const dateLabel = (value: unknown) => calendarDate(value) || t("Não informada");
 const normalize = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase(locale).trim();
 type IconName = ComponentProps<typeof PartyIcon>["name"];
 

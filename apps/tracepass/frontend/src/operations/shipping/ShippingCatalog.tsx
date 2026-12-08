@@ -1,4 +1,4 @@
-import { locale, t } from "../../i18n";
+import { language, locale, t } from "../../i18n";
 import { useState } from "react";
 import type { Workspace } from "../../services/demoWorkspace";
 import { Photo, Status } from "../Catalog";
@@ -9,8 +9,8 @@ import { shippingRecord } from "./shippingData";
 import { usePublishedShipping } from "./usePublishedShipping";
 
 const steps = [
-  ["building", t("Empresa"), t("responsável")], ["cube", t("Produto"), "cadastrado"],
-  ["stack", t("Lote de fabricação"), "origem"], ["truck", t("Lote de envio"), "remessa"],
+  ["building", t("Empresa"), t("responsável")], ["cube", t("Produto"), t("cadastrado")],
+  ["stack", t("Lote de fabricação"), t("origem")], ["truck", t("Lote de envio"), t("remessa")],
 ] as const;
 const pageSize = 4;
 const shortDate = new Intl.DateTimeFormat(locale);
@@ -63,7 +63,7 @@ export default function ShippingCatalog({ workspace, selected, hidden, sessionOn
     <div className="shipping-columns">
       <section className="shipping-list" aria-label={t("Catálogo de lotes de envio")}>
         <header><h2>{t("Catálogo de Lotes de Envio ")}<span>({shipments.length})</span></h2>
-          <button className="shipping-create" type="button" disabled={!workspace || saving} onClick={onCreate}><PartyIcon name="plus" />{t("Novo lote")}</button>
+          <button className="shipping-create" type="button" disabled={!workspace || saving} onClick={onCreate}><PartyIcon name="plus" />{language === "en" ? t("Novo lote de envio") : "Novo lote"}</button>
         </header>
         <div className="shipping-search"><label><PartyIcon name="search" />
           <input type="search" aria-label={t("Buscar lotes de envio")} placeholder={t("Buscar por código, produto ou empresa…")} value={query}

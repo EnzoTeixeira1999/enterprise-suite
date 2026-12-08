@@ -21,6 +21,13 @@ export const visibleShipments = (workspace?: Workspace) => (workspace?.shipments
 export const valueOf = (value: unknown) => typeof value === "string" ? value : "";
 export const titleOf = (row: CatalogRow | undefined) => t(valueOf(row?.tradeName || row?.name || row?.legalName));
 export const dateTime = (value: string) => new Date(value).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" });
+export function calendarDate(value: unknown) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toLocaleDateString(locale, {
+    year: "numeric", month: "2-digit", day: "2-digit", timeZone: "UTC",
+  }) : undefined;
+}
 export function dateInput(value = new Date().toISOString()) {
   const date = new Date(value);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
