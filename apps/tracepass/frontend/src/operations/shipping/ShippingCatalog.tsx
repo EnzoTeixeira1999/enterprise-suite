@@ -54,7 +54,10 @@ export default function ShippingCatalog({ workspace, selected, hidden, sessionOn
     </header>
     <section className="shipping-guide" aria-label="Como funciona">
       <div><PartyIcon name="info" /><span><h2>Como funciona</h2><p>Rastreabilidade completa do envio, do lote de fabricação à entrega.</p></span></div>
-      <ol>{steps.map(([icon, label, sub]) => <li key={label}><PartyIcon name={icon} /><strong>{label}</strong><span>({sub})</span></li>)}</ol>
+      <ol>{steps.map(([icon, label, sub], index) => <li key={label}>
+        {index > 0 && <span className="party-flow-arrow"><PartyIcon name="doubleArrow" /></span>}
+        <PartyIcon name={icon} /><strong>{label}</strong><span>({sub})</span>
+      </li>)}</ol>
     </section>
     <div className="shipping-columns">
       <section className="shipping-list" aria-label="Catálogo de lotes de envio">

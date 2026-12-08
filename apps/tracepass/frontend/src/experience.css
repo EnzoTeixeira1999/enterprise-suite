@@ -1,7 +1,7 @@
 .app,
 .public-passport {
-  color: #f4efea;
-  background: #0d0b0e;
+  color: var(--tracepass-text);
+  background: var(--tracepass-background);
   font-family: Geist, Inter, system-ui, sans-serif;
 }
 

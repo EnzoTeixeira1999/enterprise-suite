@@ -1,8 +1,8 @@
 .trace-enterprise {
   color-scheme: dark;
-  --bg: #101012;
+  --bg: var(--tracepass-background);
   --surface: #151417;
-  --ink: #f7f5f5;
+  --ink: var(--tracepass-text);
   --ops-text: var(--ink);
   --ops-muted: #d3cdd1;
   --ops-panel: #151417;
@@ -31,7 +31,7 @@
   height: 32px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: calc(var(--tracepass-icon-stroke) * 4 / 3);
   stroke-linecap: round;
   stroke-linejoin: round;
   flex: none;
@@ -414,7 +414,6 @@
 .trace-enterprise .ent-tile .ent-icon {
   width: calc(40 * var(--u));
   height: calc(40 * var(--u));
-  stroke-width: 1.4;
 }
 .trace-enterprise .ent-number {
   font-size: calc(16 * var(--u));

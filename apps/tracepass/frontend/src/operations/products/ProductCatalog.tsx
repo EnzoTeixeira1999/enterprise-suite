@@ -15,7 +15,7 @@ const tabs: PartyTab[] = [
   { id: "trace", label: "Linha de rastreabilidade", icon: "truck" },
 ];
 const flow: PartyTab[] = [
-  { id: "product", label: "Produto", icon: "building" },
+  { id: "product", label: "Produto", icon: "cube" },
   { id: "link", label: "Vínculo (empresa e fornecedor)", icon: "link" },
   { id: "batch", label: "Lote de fabricação", icon: "stack" },
   { id: "shipment", label: "Movimentações e envios", icon: "truck" },

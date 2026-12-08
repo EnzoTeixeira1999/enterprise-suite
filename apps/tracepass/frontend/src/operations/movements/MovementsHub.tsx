@@ -7,7 +7,7 @@ import { shipmentDate, shippingRecord } from "../shipping/shippingData";
 import { confirmedStops, movementIncidentCount, matchesMovementFilter, movementFilters, movementSearchKey, movementStagesFor, type MovementFilter } from "./movementData";
 import "./movements.css";
 
-const guide = [["cube", "Lote de origem"], ["stack", "Separação"], ["cube", "Expedição"], ["truck", "Transporte"], ["pin", "Recebimento"]] as const;
+const guide = [["stack", "Lote de origem"], ["cube", "Separação"], ["route", "Expedição"], ["truck", "Transporte"], ["pin", "Recebimento"]] as const;
 const metricIcons = ["truck", "play", "check", "warning", "pause"] as const;
 const metricLabels = ["Movimentações totais", "Em andamento", "Concluídas", "Ocorrências", "Paradas confirmadas"];
 const pageSize = 4;
@@ -93,7 +93,10 @@ export default function MovementsHub({ workspace, hidden, dirty, saving, hasBatc
     </div>
     <section className="movement-guide" aria-label="Como funciona">
       <div><PartyIcon name="info" /><span><h2>Como funciona</h2><p>Fluxo completo da movimentação da remessa na cadeia logística.</p></span></div>
-      <ol>{guide.map(([icon, label]) => <li key={label}><PartyIcon name={icon} /><span>{label}</span></li>)}</ol>
+      <ol>{guide.map(([icon, label], index) => <li key={label}>
+        {index > 0 && <span className="party-flow-arrow"><PartyIcon name="doubleArrow" /></span>}
+        <PartyIcon name={icon} /><span>{label}</span>
+      </li>)}</ol>
     </section>
     <nav className="movement-metrics" aria-label="Indicadores operacionais">
       {movementFilters.slice(0, 5).map(([value], index) => <button key={value} type="button" aria-pressed={filter === value}

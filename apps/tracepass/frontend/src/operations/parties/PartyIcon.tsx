@@ -28,5 +28,6 @@ const paths = {
 } as const;
 
 export default function PartyIcon({ name }: { name: keyof typeof paths }) {
-  return <svg className="party-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={paths[name]} /></svg>;
+  return <svg className="party-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="var(--tracepass-icon-stroke, 1.55)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
 }

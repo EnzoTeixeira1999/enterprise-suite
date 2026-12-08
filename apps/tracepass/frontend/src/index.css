@@ -1,4 +1,9 @@
 :root {
+  --tracepass-background: #101012;
+  --tracepass-text: #f7f5f5;
+  --tracepass-muted: #c9bfc5;
+  --tracepass-accent: #ff5276;
+  --tracepass-icon-stroke: 1.55;
   font-family:
     Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color-scheme: dark;
