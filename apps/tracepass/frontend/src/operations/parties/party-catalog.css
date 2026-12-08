@@ -37,7 +37,7 @@
 .party-overview::before {
   content: ""; position: absolute; z-index: -1; top: 0; right: calc(-16 * var(--party-u));
   width: min(54%, calc(625 * var(--party-u))); height: calc(217 * var(--party-u)); top: calc(32 * var(--party-u));
-  background: url("./assets/mapa.png") right center / 100% auto no-repeat;
+  background: url("./assets/hero-empresas.webp") right center / 100% auto no-repeat;
   mask-image: linear-gradient(to right, transparent, #000 10%), linear-gradient(to bottom, transparent, #000 15%, #000 86%, transparent);
   mask-composite: intersect; pointer-events: none; opacity: .83;
 }
