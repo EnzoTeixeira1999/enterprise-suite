@@ -16,18 +16,23 @@
   gap: .7rem 1rem; padding: clamp(.85rem, 1.1vw, 1.3rem) 4px .25rem;
 }
 .movement-hero { min-height: clamp(109px, 7.55vw, 145px); }
-.movement-hero::before, .movement-hero::after {
-  content: ""; position: absolute; z-index: -1; inset: 0 -16px -8px auto; width: min(64%, 965px); pointer-events: none;
-  background: url("./assets/hero-truck.png") center top / 100% auto no-repeat;
+.movement-hero-scene {
+  position: absolute; z-index: -1; inset: 0 0 -.35rem; overflow: hidden; pointer-events: none;
+  background: radial-gradient(ellipse at 73% 38%, #301621, #1b1117 37%, transparent 70%) right top / 76% 100% no-repeat;
+  mask-image: linear-gradient(black 69%, transparent);
 }
-.movement-hero::before {
-  mask-image: linear-gradient(90deg, transparent, black 10%, black 26%, transparent 31%),
-    linear-gradient(180deg, black 70%, transparent);
+.movement-hero-scene::before, .movement-hero-scene::after {
+  content: ""; position: absolute; inset: 0 0 auto auto; width: min(64%, 965px); aspect-ratio: 619 / 137;
+  background: url("./assets/hero-truck.png") center / 100% 100% no-repeat;
+}
+.movement-hero-scene::before {
+  mask-image: linear-gradient(90deg, transparent, black 9%, black 25%, transparent 31%),
+    linear-gradient(black 72%, transparent);
   mask-composite: intersect;
 }
-.movement-hero::after {
-  mask-image: linear-gradient(180deg, transparent 46%, black 65%, black 86%, transparent 100%),
-    linear-gradient(90deg, transparent 17%, black 36%, black 85%, transparent 100%);
+.movement-hero-scene::after {
+  mask-image: linear-gradient(transparent 43%, black 59%, black 82%, transparent),
+    linear-gradient(90deg, transparent 20%, black 34%, black 84%, transparent);
   mask-composite: intersect;
 }
 .movement-heading { min-width: 0; }

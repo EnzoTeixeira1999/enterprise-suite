@@ -65,6 +65,7 @@ export default function MovementsHub({ workspace, hidden, dirty, saving, hasBatc
 
   return <div className="movement-hub" hidden={hidden}>
     <header className="movement-hero">
+      <span className="movement-hero-scene" aria-hidden="true" />
       <div className="movement-heading">
         <p className="movement-eyebrow">Rastreabilidade operacional</p>
         <h1>Movimentações</h1>
