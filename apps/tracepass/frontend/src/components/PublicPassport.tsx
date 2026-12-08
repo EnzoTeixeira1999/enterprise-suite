@@ -1,4 +1,5 @@
 import TracePassMark from "./TracePassMark";
+import { FeedbackToast, useNotify } from "./Notifications";
 import { useEffect, useState } from "react";
 import { demoPath } from "../demoPassport";
 import JourneyMap from "./JourneyMap";
@@ -178,8 +179,7 @@ function PublicPassport({
   const [error, setError] = useState("");
 
   const [showShareLink, setShowShareLink] = useState(false);
-  const [copied, setCopied] =
-    useState(false);
+  const notify = useNotify();
 
   useEffect(() => {
     if (example) return;
@@ -230,14 +230,10 @@ function PublicPassport({
       );
 
       setShowShareLink(false);
-      setCopied(true);
-
-      window.setTimeout(() => {
-        setCopied(false);
-      }, 2000);
+      notify("Link copiado.", "success");
     } catch {
       setShowShareLink(true);
-      setCopied(false);
+      notify("Não foi possível copiar automaticamente. Copie o link no campo exibido.");
     }
   }
 
@@ -268,10 +264,7 @@ function PublicPassport({
 
           <h1>Passaporte indisponível</h1>
 
-          <p>
-            {error ||
-              "Documento não encontrado."}
-          </p>
+          <FeedbackToast message={error || "Documento não encontrado."} tone="error" />
 
           <div className="passport-recovery">
             <button className="secondary-button" type="button" onClick={() => {
@@ -328,9 +321,7 @@ function PublicPassport({
               void copyPublicLink()
             }
           >
-            {copied
-              ? "Link copiado"
-              : "Copiar link"}
+            Copiar link
           </button>
 
           <span className="passport-verified">

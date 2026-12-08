@@ -1,3 +1,4 @@
+import { FeedbackToast } from "./Notifications";
 import SelectionContext from "./SelectionContext";
 import {
   useCallback,
@@ -1104,13 +1105,7 @@ function IncidentPanel({
                 : "Registrar ocorrência"}
             </button>
 
-            {message && (
-              <p
-                className={`feedback feedback--${messageType}`}
-              >
-                {message}
-              </p>
-            )}
+            <FeedbackToast message={message} tone={messageType} />
           </form>
         </article>
 

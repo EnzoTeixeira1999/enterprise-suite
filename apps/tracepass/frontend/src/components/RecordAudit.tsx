@@ -1,3 +1,4 @@
+import { FeedbackToast } from "./Notifications";
 import { useEffect, useState } from "react";
 import { apiFetch } from "../services/api";
 
@@ -92,7 +93,10 @@ export default function RecordAudit({ onClose }: { onClose: () => void }) {
         <button className="secondary-button" type="button" onClick={onClose}>Fechar histórico</button>
       </header>
       {loading && <p role="status">Carregando histórico…</p>}
-      {error && <p role="alert">{error} <button className="secondary-button" type="button" onClick={() => setRequest({ ...request })}>Tentar novamente</button></p>}
+      {error && <>
+        <FeedbackToast message={error} tone="error" />
+        <button className="secondary-button" type="button" onClick={() => setRequest({ ...request })}>Tentar novamente</button>
+      </>}
       {!loading && !error && page.entries.length === 0 && <p>Nenhuma alteração registrada.</p>}
       {page.entries.map((entry) => <AuditRow key={entry.id} entry={entry} />)}
       {page.next !== null && !loading && !error && <button className="secondary-button" type="button" onClick={() => setRequest({ cursor: page.next })}>Ver alterações anteriores</button>}

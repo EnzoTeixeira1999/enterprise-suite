@@ -1,3 +1,4 @@
+import { FeedbackToast } from "./components/Notifications";
 import TracePassMark from "./components/TracePassMark";
 import EnterpriseHome from "./components/enterprise/EnterpriseHome";
 import Operations from "./operations/Operations";
@@ -340,7 +341,7 @@ function App() {
         </div> : <form className="trace-admin-form" onSubmit={handleAdminAccess}>
           <label htmlFor="admin-token">Chave administrativa</label>
           <input id="admin-token" name="adminToken" type="password" autoComplete="off" required />
-          {adminError && <p role="alert">{adminError}</p>}
+          <FeedbackToast message={adminError} tone="error" />
           <div className="trace-admin-actions">
             <button className="primary-button" type="submit" disabled={signingIn}>
               {signingIn ? "Conectando…" : "Entrar"}
@@ -444,8 +445,10 @@ function App() {
             </div>
           </section>
           {companiesError && (
-            <p role="alert">{companiesError} <button type="button" className="secondary-button"
-              onClick={() => void loadCompanies()}>Tentar novamente</button></p>
+            <>
+              <FeedbackToast message={companiesError} tone="error" />
+              <button type="button" className="secondary-button" onClick={() => void loadCompanies()}>Tentar novamente</button>
+            </>
           )}
           {loadingCompanies && area !== "Empresas" && <p role="status">Carregando empresas…</p>}
           {area === "Empresas" && <>
@@ -548,11 +551,7 @@ function App() {
                   {submitting ? "Cadastrando..." : "Cadastrar empresa"}
                 </button>
 
-                {feedback && (
-                  <p className={`feedback feedback--${feedback.type}`}>
-                    {feedback.message}
-                  </p>
-                )}
+                {feedback && <FeedbackToast message={feedback.message} tone={feedback.type} />}
               </form>
             </article>
 
@@ -568,12 +567,6 @@ function App() {
 
               {loadingCompanies && (
                 <p className="empty-message">Carregando empresas...</p>
-              )}
-
-              {!loadingCompanies && companiesError && (
-                <p className="feedback feedback--error">
-                  {companiesError}
-                </p>
               )}
 
               {!loadingCompanies &&

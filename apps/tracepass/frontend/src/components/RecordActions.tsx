@@ -1,3 +1,4 @@
+import { FeedbackToast } from "./Notifications";
 import { useRef, useState, type FormEvent } from "react";
 import { apiFetch } from "../services/api";
 
@@ -145,7 +146,7 @@ export default function RecordActions({ entity, record, name, editPath, supplier
               </div>
             </>
           )}
-          {error && <p role="alert" className="record-dialog__error">{error}</p>}
+          <FeedbackToast message={error} tone="error" />
           <div className="record-actions">
             <button className="secondary-button" type="button" disabled={pending} onClick={() => dialog.current?.close()}>Cancelar</button>
             <button className="primary-button" type="submit" disabled={pending}>{pending ? "Salvando…" : mode === "edit" ? "Salvar edição" : "Confirmar arquivamento"}</button>

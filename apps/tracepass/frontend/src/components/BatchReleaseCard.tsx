@@ -1,3 +1,4 @@
+import { FeedbackToast } from "./Notifications";
 import {
   useState,
   type FormEvent,
@@ -283,13 +284,7 @@ function BatchReleaseCard({
               : "Autorizar liberação do lote"}
           </button>
 
-          {message && (
-            <p
-              className={`feedback feedback--${messageType}`}
-            >
-              {message}
-            </p>
-          )}
+          <FeedbackToast message={message} tone={messageType} />
         </div>
 
         <div className="batch-release-form__location">

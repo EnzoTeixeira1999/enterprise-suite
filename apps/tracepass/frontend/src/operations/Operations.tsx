@@ -1,4 +1,5 @@
 import TracePassMark from "../components/TracePassMark";
+import { useNotify } from "../components/Notifications";
 import ShippingCatalog from "./shipping/ShippingCatalog";
 import ProductCatalog from "./products/ProductCatalog";
 import PartyCatalog from "./parties/PartyCatalog";
@@ -46,11 +47,12 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
   const [mobileNav, setMobileNav] = useState(false);
   const [editor, setEditor] = useState<Editor>();
   const [registerMovement, setRegisterMovement] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [showReset, setShowReset] = useState(false);
-  const [newPublication, setNewPublication] = useState(false);
+  const lastPublicationNotice = useRef<number | undefined>(undefined);
+  const firstLoadWarning = useRef(false);
+  const notify = useNotify();
   const localEdits = useRef(false);
   const pending = useRef(false);
   const latest = useRef<number | undefined>(undefined);
@@ -61,8 +63,7 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
       if (!reset) return;
       localEdits.current = false;
       setSnapshot({ workspace: seedOperations(true), revision: -1 });
-      setError("");
-      setNotice("Demonstração reiniciada.");
+      notify("Demonstração reiniciada.", "success");
       return;
     }
     const seq = ++loadSequence.current;
@@ -70,26 +71,35 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
       const next = await loadOperations(admin);
       if (seq !== loadSequence.current || pending.current) return;
       if (localEdits.current && !reset) {
-        if (next.revision >= 0 && next.revision !== latest.current) setNewPublication(true);
+        if (next.revision >= 0 && next.revision !== latest.current && next.revision !== lastPublicationNotice.current) {
+          lastPublicationNotice.current = next.revision;
+          notify("Há uma nova versão publicada. Recarregue quando terminar seu teste.");
+        }
         return;
       }
       if (!reset && (next.revision === latest.current || (next.revision < 0 && latest.current !== undefined))) return;
       if (latest.current === undefined) {
-        setError("");
+        setLoadFailed(false);
+        firstLoadWarning.current = false;
         if (!visibleShipments(next.workspace).length) setView(activeRows(next.workspace.companies).length ? "products" : "companies");
       }
       latest.current = next.revision;
       setSnapshot(next);
-      setNewPublication(false);
+      lastPublicationNotice.current = undefined;
       if (reset) {
         localEdits.current = false;
-        setError("");
-        setNotice("Dados recarregados.");
+        notify("Dados recarregados.", "success");
       }
     } catch (err) {
-      if (seq === loadSequence.current) setError(err instanceof Error ? err.message : "Falha ao carregar os dados.");
+      if (seq !== loadSequence.current) return;
+      const initialLoad = latest.current === undefined;
+      if (initialLoad) setLoadFailed(true);
+      if (reset || (initialLoad && !firstLoadWarning.current)) {
+        firstLoadWarning.current = true;
+        notify(err instanceof Error ? err.message : "Falha ao carregar os dados.", "error");
+      }
     }
-  }, [admin, guided]);
+  }, [admin, guided, notify]);
 
   useEffect(() => {
     void refresh();
@@ -102,7 +112,7 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
     setShowIntroduction(false);
     setMobileNav(false);
     setPartyTab("companies"); setProductId(""); setProductReviewId(""); setRecentBatch("");
-    setView(next); setEditor(undefined); setProfile(undefined); setSelected(""); setRegisterMovement(false); setError(""); setNotice("");
+    setView(next); setEditor(undefined); setProfile(undefined); setSelected(""); setRegisterMovement(false);
   }
 
   function openProduct(id: string) {
@@ -129,11 +139,9 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
     setShowIntroduction(false);
     setSelected("");
     setRegisterMovement(false);
-    setError("");
   }
 
   function startProduct(companyId: string, supplierId?: string, origin?: CatalogContext["origin"]) {
-    setError("");
     setEditor({ kind: "catalog", collection: "products", context: { companyId, supplierId, origin } });
   }
 
@@ -155,10 +163,10 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
     setProfile({ collection, id: result.id });
   }
 
-  async function save(apply: (draft: Workspace) => void | Workspace | Promise<void | Workspace>) {
+  async function save(apply: (draft: Workspace) => void | Workspace | Promise<void | Workspace>, successMessage?: string) {
     if (!snapshot || pending.current) return false;
     pending.current = true;
-    setSaving(true); setError(""); setNotice("");
+    setSaving(true);
     try {
       const original = structuredClone(snapshot.workspace);
       const draft = (await apply(original)) ?? original;
@@ -167,10 +175,10 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
       else localEdits.current = true;
       latest.current = admin ? revision + 1 : revision;
       setSnapshot({ revision: latest.current, workspace: draft });
-      setNotice(admin ? "Alteração publicada na demonstração." : "Alteração aplicada nesta sessão.");
+      notify(successMessage ?? (admin ? "Alteração publicada na demonstração." : "Alteração aplicada nesta sessão."), "success");
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Falha ao salvar.");
+      notify(err instanceof Error ? err.message : "Falha ao salvar.", "error");
       return false;
     } finally {
       pending.current = false;
@@ -229,18 +237,17 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
         {nav.map((item) => <button type="button" key={item.view} aria-current={view === item.view ? "page" : undefined} onClick={() => navigate(item.view)}>{catalogPage && <PartyIcon name={partyIcons[item.view]} />}{item.name}</button>)}
       </nav>
       <div className="ops-sidebar-foot">
-        {admin && <button type="button" disabled={!workspace || saving} onClick={() => { setError(""); setShowReset(true); }}>Gerenciar base publicada</button>}
+        {admin && <button type="button" disabled={!workspace || saving} onClick={() => setShowReset(true)}>Gerenciar base publicada</button>}
         {onClassic && <button type="button" onClick={onClassic}>Ocorrências e auditoria</button>}
         <button type="button" onClick={onExit}>{catalogPage && <PartyIcon name="exit" />}Sair para o início</button>
       </div>
     </aside>
     {admin && showReset && snapshot && <WorkspaceResetDialog
-      workspace={snapshot.workspace} revision={snapshot.revision} busy={saving} saveError={error} onClose={() => setShowReset(false)}
+      workspace={snapshot.workspace} revision={snapshot.revision} busy={saving} onClose={() => setShowReset(false)}
       onReplace={async (replacement, action) => {
-        if (!await save(() => replacement)) return false;
+        if (!await save(() => replacement, action === "reset" ? "Base publicada zerada." : "Base publicada restaurada.")) return false;
         setShowReset(false);
         navigate("companies");
-        setNotice(action === "reset" ? "Base publicada zerada." : "Base publicada restaurada.");
         return true;
       }} />}
     <div className="ops-main">
@@ -248,10 +255,7 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
         <span>{admin ? "O que você salvar fica disponível na demonstração pública." : "Alterações de teste duram até você sair ou recarregar."}</span>
         <button type="button" disabled={saving} onClick={() => void refresh(true)}>{localEdits.current ? "Descartar teste e recarregar" : "Atualizar dados"}</button>
       </div>}
-      {newPublication && <p className="ops-notice">Há uma nova versão publicada. Recarregue quando terminar seu teste.</p>}
-      {error && <p className="ops-error" role="alert">{error}</p>}
-      {notice && !showIntroduction && <p className="ops-notice" role="status">{notice}</p>}
-      {!workspace && !error && <p role="status">Carregando os dados…</p>}
+      {!workspace && !loadFailed && <p role="status">Carregando os dados…</p>}
       {partyPage && <PartyCatalog workspace={workspace} admin={admin} saving={saving} dirty={localEdits.current}
         hidden={!!editor} tab={partyTab} selection={profile} onSelect={setProfile} onTab={setPartyTab} onRefresh={() => void refresh(true)}
         onCreate={() => setEditor({ kind: "catalog", collection: hasCompany ? partyTab : "companies" })}
@@ -286,7 +290,6 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
         {(productId || editor) && <button type="button" onClick={() => {
           if (editor) setEditor(undefined);
           else { setProfile(undefined); setSelected(""); if (productId) setProductReviewId(productId); setProductId(""); setRecentBatch(""); }
-          setError("");
         }}>← Voltar</button>}
         {editor?.kind === "catalog" && <CatalogForm key={editor.collection + (editor.row?.id ?? "")} collection={editor.collection}
           row={editor.row} context={editor.context} workspace={workspace} onSave={save} onSaved={catalogSaved} onCancel={() => setEditor(undefined)} saving={saving}

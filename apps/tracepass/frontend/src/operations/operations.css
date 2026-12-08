@@ -156,8 +156,6 @@
 .ops-map { overflow: hidden; border: 1px solid var(--ops-line); border-radius: 13px; background: var(--ops-panel); }
 .ops-map .leaflet-container { height: clamp(230px, 43vh, 420px); width: 100%; background: #29232e; }
 .ops-map p { padding: .75rem; font-size: .85rem; }
-.ops .ops-error, .ops .ops-notice { border: 1px solid #795369; border-radius: 8px; padding: .75rem 1rem; background: #2a1a27; color: #ffd0df; }
-.ops .ops-error { border-color: #a95067; }
 @media (max-width: 900px) {
   .ops { display: block; }
   .ops-sidebar { position: static; height: auto; border: 0; border-bottom: 1px solid var(--ops-line); gap: .75rem; }

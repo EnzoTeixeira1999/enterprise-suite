@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { emptyWorkspace, type Workspace } from "../services/demoWorkspace";
+import { useNotify } from "../components/Notifications";
 
 const format = "tracepass-portfolio-backup-v1";
 const requiredCollections = ["companies", "suppliers", "products", "batches", "movements", "incidents"] as const;
@@ -15,8 +16,8 @@ function readBackup(content: string): Backup {
   return parsed as Backup;
 }
 
-export default function WorkspaceResetDialog({ workspace, revision, busy, saveError, onClose, onReplace }: {
-  workspace: Workspace; revision: number; busy: boolean; saveError: string; onClose: () => void;
+export default function WorkspaceResetDialog({ workspace, revision, busy, onClose, onReplace }: {
+  workspace: Workspace; revision: number; busy: boolean; onClose: () => void;
   onReplace: (replacement: Workspace, action: "reset" | "restore") => Promise<boolean>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -24,7 +25,7 @@ export default function WorkspaceResetDialog({ workspace, revision, busy, saveEr
   const [action, setAction] = useState<"reset" | "restore">("reset");
   const [backup, setBackup] = useState<Backup>();
   const [confirmation, setConfirmation] = useState("");
-  const [error, setError] = useState("");
+  const notify = useNotify();
   const current = !!backup && backup.revision === revision && JSON.stringify(backup.workspace) === JSON.stringify(workspace);
   const phrase = action === "reset" ? "ZERAR" : "RESTAURAR";
   const count = collections.reduce((total, key) => total + (workspace[key]?.length ?? 0), 0);
@@ -49,7 +50,6 @@ export default function WorkspaceResetDialog({ workspace, revision, busy, saveEr
   async function selectFile(file?: File) {
     const request = ++fileSelection.current;
     setBackup(undefined);
-    setError("");
     if (!file) return;
     try {
       const candidate = readBackup(await file.text());
@@ -58,10 +58,11 @@ export default function WorkspaceResetDialog({ workspace, revision, busy, saveEr
         throw new Error("A cópia selecionada pertence a outra revisão. Baixe a cópia atual e selecione o novo arquivo.");
       }
       setBackup(candidate);
+      notify(`Cópia conferida. Revisão ${candidate.revision}.`, "success");
     } catch (cause) {
       if (request !== fileSelection.current) return;
-      setError(cause instanceof SyntaxError ? "O arquivo selecionado não é um JSON válido."
-        : cause instanceof Error ? cause.message : "Não foi possível abrir a cópia.");
+      notify(cause instanceof SyntaxError ? "O arquivo selecionado não é um JSON válido."
+        : cause instanceof Error ? cause.message : "Não foi possível abrir a cópia.", "error");
     }
   }
 
@@ -76,7 +77,6 @@ export default function WorkspaceResetDialog({ workspace, revision, busy, saveEr
     setAction(next);
     setBackup(undefined);
     setConfirmation("");
-    setError("");
   }
 
   return <dialog ref={dialog} className="ops-reset-dialog" aria-labelledby="ops-reset-title"
@@ -94,9 +94,6 @@ export default function WorkspaceResetDialog({ workspace, revision, busy, saveEr
     <label>Cópia de segurança
       <input key={action} type="file" accept=".json,application/json" disabled={busy} onChange={(event) => void selectFile(event.target.files?.[0])} />
     </label>
-    {backup && <p role="status">Cópia conferida. Revisão {backup.revision}.</p>}
-    {error && <p className="ops-error" role="alert">{error}</p>}
-    {saveError && <p className="ops-error" role="alert">{saveError}</p>}
     <label>Digite {phrase} para confirmar
       <input value={confirmation} onChange={(event) => setConfirmation(event.target.value)} disabled={busy} />
     </label>

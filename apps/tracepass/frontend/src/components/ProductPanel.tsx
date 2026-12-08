@@ -1,3 +1,4 @@
+import { FeedbackToast } from "./Notifications";
 import SelectionContext from "./SelectionContext";
 import RecordActions from "./RecordActions";
 import {
@@ -308,11 +309,7 @@ function ProductPanel({ companies }: ProductPanelProps) {
               {submitting ? "Cadastrando..." : "Cadastrar produto"}
             </button>
 
-            {message && (
-              <p className={`feedback feedback--${messageType}`}>
-                {message}
-              </p>
-            )}
+            <FeedbackToast message={message} tone={messageType} />
           </form>
         </article>
 

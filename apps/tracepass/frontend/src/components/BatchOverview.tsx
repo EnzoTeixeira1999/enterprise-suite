@@ -1,3 +1,4 @@
+import { FeedbackToast } from "./Notifications";
 import { useEffect, useState } from "react";
 import { batchPassportPath } from "../services/demoWorkspace";
 import { apiFetch } from "../services/api";
@@ -100,8 +101,10 @@ export default function BatchOverview({ companies, onOpenArea, revision }: Props
               onChange={(event) => setWithIncidents(event.target.checked)} /> Com ocorrências ativas</label>
           </div>
           {loading && <p role="status">Carregando lotes…</p>}
-          {error && <p role="alert">{error} <button className="secondary-button" type="button"
-            onClick={() => setAttempt((current) => current + 1)}>Tentar novamente</button></p>}
+          {error && <>
+            <FeedbackToast message={error} tone="error" />
+            <button className="secondary-button" type="button" onClick={() => setAttempt((current) => current + 1)}>Tentar novamente</button>
+          </>}
           {!loading && !error && visible.length === 0 && <p>{rows.length ? "Nenhum lote corresponde aos filtros." : "Nenhum lote cadastrado nesta empresa."}</p>}
           {!loading && !error && visible.length > 0 && (
             <div className="batch-table" role="region" aria-label="Resultados da Base de lotes" tabIndex={0}>

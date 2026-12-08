@@ -1,3 +1,4 @@
+import { FeedbackToast } from "./Notifications";
 import SelectionContext from "./SelectionContext";
 import RecordActions from "./RecordActions";
 import {
@@ -702,13 +703,7 @@ function BatchPanel({
                 : "Registrar lote"}
             </button>
 
-            {message && (
-              <p
-                className={`feedback feedback--${messageType}`}
-              >
-                {message}
-              </p>
-            )}
+            <FeedbackToast message={message} tone={messageType} />
           </form>
         </article>
 

@@ -7,6 +7,7 @@ import PartyIcon from "../parties/PartyIcon";
 import RouteMap from "../RouteMap";
 import ShipmentGuide from "../ShipmentGuide";
 import { guidedStopId } from "../../services/operationsDemo";
+import { useNotify } from "../../components/Notifications";
 import { downloadShippingPassport, shipmentDate, shippingEvents, shippingRecord } from "../shipping/shippingData";
 import { usePublishedShipping } from "../shipping/usePublishedShipping";
 import { movementStagesFor } from "./movementData";
@@ -63,7 +64,8 @@ export default function MovementDetails({ shipment, workspace, revision, saving,
   onSave: (apply: (draft: Workspace) => void) => Promise<boolean>;
 }) {
   const [view, setView] = useState<DetailView>("overview");
-  const [share, setShare] = useState<"copied" | "manual" | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const notify = useNotify();
   const heading = useRef<HTMLHeadingElement>(null);
   const workflow = useRef<HTMLElement>(null);
   const confirmation = useRef<HTMLDivElement>(null);
@@ -106,9 +108,11 @@ export default function MovementDetails({ shipment, workspace, revision, saving,
   async function sharePassport(url: string) {
     try {
       await navigator.clipboard.writeText(url);
-      setShare("copied");
+      setSharing(false);
+      notify("Link copiado.", "success");
     } catch {
-      setShare("manual");
+      setSharing(true);
+      notify("Não foi possível copiar automaticamente. Copie o link no campo exibido.");
     }
   }
 
@@ -164,9 +168,9 @@ export default function MovementDetails({ shipment, workspace, revision, saving,
         <button className="movement-primary" type="button" onClick={onPassport}><PartyIcon name="file" />Ver passaporte</button>
       </div>}
     </header>
-    {share && publishedUrl && <div className="movement-share">
-      <label>{share === "copied" ? "Link copiado" : "Link do passaporte publicado"}<input readOnly value={publishedUrl} onFocus={(event) => event.target.select()} /></label>
-      <button type="button" onClick={() => setShare(null)}>Fechar</button>
+    {sharing && publishedUrl && <div className="movement-share">
+      <label>Link do passaporte publicado<input readOnly value={publishedUrl} onFocus={(event) => event.target.select()} /></label>
+      <button type="button" onClick={() => setSharing(false)}>Fechar</button>
     </div>}
     <div className="movement-detail-toolbar" data-guided={introduction}>
       <button type="button" onClick={onBack}>{introduction ? "Explorar painel" : "← Voltar para Movimentações"}</button>

@@ -20,6 +20,28 @@ html {
   background: #06111d;
 }
 
+@media (forced-colors: none) {
+  html, dialog {
+    scrollbar-width: thin;
+    scrollbar-color: #c6375e #171218;
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    html, dialog { scrollbar-width: auto; scrollbar-color: auto; }
+    html::-webkit-scrollbar, dialog::-webkit-scrollbar { width: 12px; height: 12px; }
+    html::-webkit-scrollbar-track, dialog::-webkit-scrollbar-track { background: #171218; }
+    html::-webkit-scrollbar-thumb, dialog::-webkit-scrollbar-thumb {
+      border: 2px solid #171218;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fa6489, #b11944 62%, #8d1335);
+      box-shadow: inset 0 0 0 1px #ff86a55c;
+    }
+    html::-webkit-scrollbar-thumb:hover, dialog::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #ff91ad, #d92f5e 66%, #ad1940);
+    }
+  }
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;

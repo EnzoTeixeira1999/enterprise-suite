@@ -1,3 +1,4 @@
+import { useNotify } from "../components/Notifications";
 import { useRef, useState } from "react";
 import { Photo } from "./Catalog";
 
@@ -30,19 +31,18 @@ async function preparePhoto(file: File): Promise<string> {
 export default function PhotoField({ source, onChange, busy, onBusy }: {
   source: string; onChange: (source: string) => void; busy: boolean; onBusy: (busy: boolean) => void;
 }) {
-  const [error, setError] = useState("");
+  const notify = useNotify();
   const [linkOpen, setLinkOpen] = useState(false);
   const [link, setLink] = useState("");
   const input = useRef<HTMLInputElement>(null);
 
   async function select(file: File) {
-    setError("");
     onBusy(true);
     try {
       onChange(await preparePhoto(file));
       setLinkOpen(false);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível abrir a foto.");
+      notify(cause instanceof Error ? cause.message : "Não foi possível abrir a foto.", "error");
     } finally {
       onBusy(false);
     }
@@ -53,10 +53,9 @@ export default function PhotoField({ source, onChange, busy, onBusy }: {
       const url = new URL(link.trim());
       if (url.protocol !== "https:" || url.username || url.password) throw new Error();
       onChange(url.href);
-      setError("");
       setLinkOpen(false);
     } catch {
-      setError("Informe um endereço HTTPS válido para a foto.");
+      notify("Informe um endereço HTTPS válido para a foto.", "error");
     }
   }
 
@@ -76,9 +75,8 @@ export default function PhotoField({ source, onChange, busy, onBusy }: {
         <button type="button" disabled={busy} aria-expanded={linkOpen} onClick={() => {
           setLink(/^https:\/\//i.test(source) ? source : "");
           setLinkOpen(!linkOpen);
-          setError("");
         }}>Usar link</button>
-        {source && <button type="button" disabled={busy} onClick={() => { onChange(""); setError(""); }}>Remover foto</button>}
+        {source && <button type="button" disabled={busy} onClick={() => onChange("")}>Remover foto</button>}
       </div>
       {linkOpen && <div className="ops-photo-link">
         <label>Link da foto<input type="text" inputMode="url" placeholder="https://" value={link}
@@ -87,7 +85,6 @@ export default function PhotoField({ source, onChange, busy, onBusy }: {
           }} /></label>
         <button type="button" onClick={applyLink}>Aplicar link</button>
       </div>}
-      {error && <p className="ops-photo-error" role="alert">{error}</p>}
     </div>
   </div>;
 }

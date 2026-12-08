@@ -1,0 +1,37 @@
+.trace-toast {
+  --toast-tone: var(--tracepass-accent);
+  position: fixed;
+  z-index: 9999;
+  inset: max(16px, env(safe-area-inset-top)) 12px auto;
+  margin: 0 auto;
+  width: max-content;
+  max-width: min(34rem, calc(100% - 24px));
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--tracepass-text);
+  border: 1px solid color-mix(in srgb, var(--toast-tone) 62%, #3b3037);
+  border-radius: 12px;
+  padding: .75rem 1.05rem .9rem;
+  background: radial-gradient(ellipse at left top, #321624, transparent 70%), #171519;
+  box-shadow: 0 12px 32px #0009, 0 0 18px #ff527629;
+}
+.trace-toast:popover-open { display: flex; }
+@supports not selector(:popover-open) { .trace-toast { display: flex; } }
+.trace-toast { align-items: center; gap: .7rem; }
+.trace-toast[data-tone="success"] { --toast-tone: #8fe7b4; }
+.trace-toast[data-tone="error"] { --toast-tone: #ff8f9f; }
+.trace-toast p { margin: 0; color: inherit; font: 600 .94rem/1.35 Inter, system-ui, sans-serif; overflow-wrap: anywhere; }
+.trace-toast-icon { color: var(--toast-tone); display: grid; place-items: center; flex: none; }
+.trace-toast-icon > svg { width: 1.3rem; height: 1.3rem; }
+.trace-toast-timer {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, #a50c30, var(--toast-tone));
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trace-toast-timer { animation: trace-toast-countdown 2s linear forwards; }
+  @keyframes trace-toast-countdown { to { transform: scaleX(0); } }
+}

@@ -1,4 +1,5 @@
 import TracePassMark from "../../components/TracePassMark";
+import { FeedbackToast, useNotify } from "../../components/Notifications";
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import type { Workspace } from "../../services/demoWorkspace";
@@ -15,7 +16,7 @@ export function ShippingPassport({ shipment, workspace, publishedUrl, availabili
 }) {
   const [stopId, setStopId] = useState<string>();
   const [sharing, setSharing] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const notify = useNotify();
   const record = shippingRecord(workspace, shipment);
   const confirmed = shipment.stops.filter((stop) => stop.confirmedAt).length;
   const progress = shipment.stops.length ? Math.round(confirmed / shipment.stops.length * 100) : 0;
@@ -26,12 +27,13 @@ export function ShippingPassport({ shipment, workspace, publishedUrl, availabili
   ] as const;
 
   async function share(url: string) {
-    setSharing(true);
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
+      setSharing(false);
+      notify("Link copiado.", "success");
     } catch {
-      setCopied(false);
+      setSharing(true);
+      notify("Não foi possível copiar automaticamente. Copie o link no campo exibido.");
     }
   }
 
@@ -45,8 +47,8 @@ export function ShippingPassport({ shipment, workspace, publishedUrl, availabili
         <button type="button" onClick={() => downloadShippingPassport(workspace, shipment)}><PartyIcon name="download" />Baixar passaporte</button>
       </div>
     </header>
-    {sharing && publishedUrl && <div className="shipping-share" role="status">
-      <label>{copied ? "Link copiado" : "Link do passaporte publicado"}<input readOnly value={publishedUrl} onFocus={(event) => event.target.select()} /></label>
+    {sharing && publishedUrl && <div className="shipping-share">
+      <label>Link do passaporte publicado<input readOnly value={publishedUrl} onFocus={(event) => event.target.select()} /></label>
       <button type="button" onClick={() => setSharing(false)}>Fechar</button>
     </div>}
     <div className="shipping-passport-body">
@@ -123,7 +125,10 @@ export function PublicShippingPassport({ id }: { id: string }) {
     <a className="ops-logo" href="/laboratorio"><TracePassMark /> TracePass</a>
     {result && <ShippingPassport shipment={result.shipment} workspace={result.workspace} publishedUrl={new URL(publicShippingPath(id), window.location.origin).href} />}
     {result === null && <p role="status">Este passaporte ainda não está disponível para consulta pública.</p>}
-    {failed && <p role="alert">Ocorreu um erro ao consultar o passaporte. Recarregue para tentar novamente.</p>}
+    {failed && <>
+      <FeedbackToast message="Ocorreu um erro ao consultar o passaporte." tone="error" />
+      <button type="button" onClick={() => window.location.reload()}>Tentar novamente</button>
+    </>}
     {result === undefined && !failed && <p role="status">Carregando passaporte da remessa…</p>}
   </main>;
 }
