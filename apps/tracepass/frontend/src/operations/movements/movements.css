@@ -8,7 +8,7 @@
 .ops--movements .ops-main { gap: .85rem; }
 .movement-hub, .movement-detail { min-width: 0; }
 .movement-hub[hidden], .movement-registration[hidden], .movement-filter[hidden], .movement-tab-panel[hidden] { display: none; }
-.movement-hub { display: grid; gap: clamp(.65rem, .95vw, 1.15rem); }
+.movement-hub { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(.65rem, .95vw, 1.15rem); }
 .movement-hub .party-icon, .movement-detail .party-icon { width: 1.2rem; height: 1.2rem; }
 .movement-hero, .movement-detail-header {
   position: relative; isolation: isolate; display: flex; flex-wrap: wrap;
