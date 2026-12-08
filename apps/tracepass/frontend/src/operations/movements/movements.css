@@ -17,22 +17,9 @@
 }
 .movement-hero { min-height: clamp(109px, 7.55vw, 145px); }
 .movement-hero-scene {
-  position: absolute; z-index: -1; inset: 0 0 -.35rem; overflow: hidden; pointer-events: none;
-  background: radial-gradient(ellipse at 73% 38%, #301621, #1b1117 37%, transparent 70%) right top / 76% 100% no-repeat;
-  mask-image: linear-gradient(black 69%, transparent);
-}
-.movement-hero-scene::before, .movement-hero-scene::after {
-  content: ""; position: absolute; inset: 0 0 auto auto; width: min(64%, 965px); aspect-ratio: 619 / 137;
-  background: url("./assets/hero-movimentacoes.webp") center 72% / 100% auto no-repeat;
-}
-.movement-hero-scene::before {
-  mask-image: linear-gradient(90deg, transparent, black 9%, black 25%, transparent 31%),
-    linear-gradient(black 72%, transparent);
-  mask-composite: intersect;
-}
-.movement-hero-scene::after {
-  mask-image: linear-gradient(transparent 43%, black 59%, black 82%, transparent),
-    linear-gradient(90deg, transparent 20%, black 34%, black 84%, transparent);
+  position: absolute; z-index: -1; inset: 0 0 -.35rem auto; width: min(76%, 980px); pointer-events: none;
+  background: url("./assets/hero-movimentacoes.webp") right 43% / max(100%, 405px) auto no-repeat;
+  mask-image: linear-gradient(to right, transparent, black 54%), linear-gradient(black 72%, transparent);
   mask-composite: intersect;
 }
 .movement-heading { min-width: 0; }
@@ -262,6 +249,7 @@
   .movement-guide > div { border-right: 0; border-bottom: 1px solid var(--movement-line); padding-bottom: .45rem; }
 }
 @media (max-width: 620px) {
+  .movement-hero-scene { width: 100%; max-height: 165px; opacity: .52; background-size: auto 125%; }
   .movement-introduction .ops-next-step { grid-template-columns: minmax(0, 1fr); }
   .movement-hub .movement-metrics { display: flex; overflow-x: auto; padding-bottom: .25rem; }
   .movement-hub .movement-metrics button { flex: 0 0 145px; min-height: 64px; }

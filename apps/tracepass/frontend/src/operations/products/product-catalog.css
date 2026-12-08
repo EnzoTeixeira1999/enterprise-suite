@@ -1,10 +1,10 @@
 .ops.ops--products { --ops-bg: #0b0a0f; --ops-panel: #121118; --ops-line: #3b303a; background: #0b0a0f; }
 .product-heading { position: relative; isolation: isolate; min-width: 0; padding: calc(10 * var(--party-u)) calc(7 * var(--party-u)) 0; }
 .product-heading::before {
-  content: ""; position: absolute; z-index: -1; inset: 0 calc(-16 * var(--party-u)) auto auto;
-  width: min(61%, calc(780 * var(--party-u))); aspect-ratio: 605 / 141; background: url("./assets/hero-produtos.webp") right 10% / 100% auto no-repeat;
-  clip-path: polygon(0 0, 67% 0, 67% 38%, 100% 38%, 100% 100%, 0 100%);
-  mask-image: linear-gradient(to right, transparent, #000 23%), linear-gradient(to bottom, #000 68%, transparent);
+  content: ""; position: absolute; z-index: -1; inset: 0 calc(-16 * var(--party-u)) auto 0;
+  height: min(100%, calc(280 * var(--party-u)));
+  background: url("./assets/hero-produtos.webp") right 27% / max(100%, calc(840 * var(--party-u))) auto no-repeat;
+  mask-image: linear-gradient(to right, transparent 15%, #000 66%), linear-gradient(#000 65%, transparent);
   mask-composite: intersect; pointer-events: none;
 }
 .product-heading-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem; padding-bottom: calc(9 * var(--party-u)); position: relative; }
@@ -78,7 +78,7 @@
 }
 @media (max-width: 900px) {
   .product-grid { grid-template-columns: minmax(0,1fr); }
-  .product-heading::before { right: 0; opacity: .45; }
+  .product-heading::before { right: 0; opacity: .45; max-height: 175px; background-size: auto 115%; }
   .ops--products .product-heading h1 { font-size: 2.3rem; }
 }
 @media (max-width: 530px) {

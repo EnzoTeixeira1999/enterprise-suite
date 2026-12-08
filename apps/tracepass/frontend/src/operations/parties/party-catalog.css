@@ -35,10 +35,10 @@
 
 .party-overview { position: relative; isolation: isolate; padding: calc(15 * var(--party-u)) calc(10 * var(--party-u)) 0; min-width: 0; }
 .party-overview::before {
-  content: ""; position: absolute; z-index: -1; top: 0; right: calc(-16 * var(--party-u));
-  width: min(54%, calc(625 * var(--party-u))); height: calc(217 * var(--party-u)); top: calc(32 * var(--party-u));
-  background: url("./assets/hero-empresas.webp") right center / 100% auto no-repeat;
-  mask-image: linear-gradient(to right, transparent, #000 10%), linear-gradient(to bottom, transparent, #000 15%, #000 86%, transparent);
+  content: ""; position: absolute; z-index: -1; inset: 0 calc(-16 * var(--party-u)) auto 0;
+  height: min(100%, calc(270 * var(--party-u)));
+  background: url("./assets/hero-empresas.webp") right 24% / max(100%, calc(810 * var(--party-u))) auto no-repeat;
+  mask-image: linear-gradient(to right, transparent 12%, #000 65%), linear-gradient(#000 62%, transparent);
   mask-composite: intersect; pointer-events: none; opacity: .83;
 }
 .party-heading { position: relative; padding-top: calc(7 * var(--party-u)); margin-bottom: calc(12 * var(--party-u)); }
@@ -240,7 +240,7 @@
   .ops--parties .ops-sidebar-foot { margin-inline: 0; display: flex; flex-wrap: wrap; }
   .ops--parties .ops-main { padding: 0 .9rem 1rem; }
   .party-grid { grid-template-columns: minmax(0, 1fr); }
-  .party-overview::before { opacity: .42; right: 0; }
+  .party-overview::before { opacity: .42; right: 0; max-height: 175px; background-size: auto 115%; }
   .party-heading { padding-top: 0; }
   .ops--parties .party-heading h1 { font-size: clamp(2rem, 5vw, 3rem); border: 0; }
   .ops--parties .party-refresh { position: static; margin-block: .55rem; }
