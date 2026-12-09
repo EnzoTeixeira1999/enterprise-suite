@@ -5,7 +5,7 @@ import { useNotify } from "../../components/notificationContext";
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import type { Workspace } from "../../services/demoWorkspace";
-import { readPublishedShipment } from "../../services/portfolioDemo";
+import { getDemoShipment, readPublishedShipment } from "../../services/portfolioDemo";
 import { Photo, Status } from "../Catalog";
 import { titleOf, type Shipment } from "../model";
 import PartyIcon from "../parties/PartyIcon";
@@ -114,14 +114,18 @@ export function ShippingPassport({ shipment, workspace, publishedUrl, availabili
 }
 
 export function PublicShippingPassport({ id }: { id: string }) {
-  const [result, setResult] = useState<Awaited<ReturnType<typeof readPublishedShipment>>>();
+  const [result, setResult] = useState<Awaited<ReturnType<typeof readPublishedShipment>> | undefined>(
+    () => getDemoShipment(id) ?? undefined,
+  );
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const controller = new AbortController();
-    void readPublishedShipment(id, controller.signal).then(setResult).catch(() => {
-      if (!controller.signal.aborted) setFailed(true);
+    let active = true;
+    void readPublishedShipment(id).then((next) => {
+      if (active) setResult(next);
+    }).catch(() => {
+      if (active && !getDemoShipment(id)) setFailed(true);
     });
-    return () => controller.abort();
+    return () => { active = false; };
   }, [id]);
   return <main className="ops shipping-public">
     <a className="ops-logo" href={languageHref("/laboratorio")}><TracePassMark /> TracePass</a>

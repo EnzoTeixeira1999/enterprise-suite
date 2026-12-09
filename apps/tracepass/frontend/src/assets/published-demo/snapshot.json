@@ -1,0 +1,328 @@
+{
+  "revision": 51,
+  "workspace": {
+    "companies": [
+      {
+        "id": "b7b5023a-7009-4cbb-a16c-454e60898a2b",
+        "tradeName": "Ilha Sul Componentes",
+        "legalName": "Ilha Sul Componentes Ltda.",
+        "city": "Florianópolis",
+        "state": "SC",
+        "country": "Brasil",
+        "bio": "Fabrica componentes industriais e coordena o recebimento e a distribuição de produtos de parceiros.",
+        "status": "ACTIVE",
+        "photoUrl": "ilha-sul",
+        "createdAt": "2026-12-08T06:29:38.135Z",
+        "updatedAt": "2026-12-08T06:54:23.57Z",
+        "website": ""
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "17a17453-cb2e-4cff-a3f8-7124e53d9f5b",
+        "tradeName": "Ponte Norte Conectores",
+        "legalName": "Ponte Norte Conectores Ltda.",
+        "city": "Biguaçu",
+        "state": "SC",
+        "country": "Brasil",
+        "bio": "Fornece kits de conectores à Ilha Sul para recebimento e conferência no estoque.",
+        "status": "ACTIVE",
+        "photoUrl": "ponte-norte",
+        "createdAt": "2026-12-08T06:29:38.135Z",
+        "updatedAt": "2026-12-08T06:54:37.501Z",
+        "companyId": "b7b5023a-7009-4cbb-a16c-454e60898a2b",
+        "companyName": "Ilha Sul Componentes",
+        "website": ""
+      },
+      {
+        "id": "024c3b0c-6494-4e22-a03b-a41986e961c0",
+        "tradeName": "Vale Térmico Industrial",
+        "legalName": "Vale Térmico Industrial Ltda.",
+        "city": "Santo Amaro da Imperatriz",
+        "state": "SC",
+        "country": "Brasil",
+        "bio": "Fornece sensores e faz entregas diretas aos clientes finais da Ilha Sul.",
+        "status": "ACTIVE",
+        "photoUrl": "vale-termico",
+        "createdAt": "2026-12-08T06:29:38.135Z",
+        "updatedAt": "2026-12-08T06:55:22.573Z",
+        "companyId": "b7b5023a-7009-4cbb-a16c-454e60898a2b",
+        "companyName": "Ilha Sul Componentes",
+        "website": ""
+      }
+    ],
+    "products": [
+      {
+        "id": "c004de23-5e8e-4ccd-a7cb-c109e1670bed",
+        "companyId": "b7b5023a-7009-4cbb-a16c-454e60898a2b",
+        "companyName": "Ilha Sul Componentes",
+        "supplierId": null,
+        "name": "Cabo de Comando Industrial 5 m",
+        "sku": "ISC-CAB-005",
+        "brand": "Ilha Sul",
+        "category": "Cabos industriais",
+        "unit": "UNIT",
+        "description": "Cabo de 5 m produzido pela Ilha Sul para montagem de painéis de comando.",
+        "status": "ACTIVE",
+        "photoUrl": "cabo",
+        "createdAt": "2026-12-08T06:29:38.135Z",
+        "updatedAt": "2026-12-08T06:47:39.917Z"
+      },
+      {
+        "id": "135bfe0a-3e5e-4fdf-ac2c-513b13544b83",
+        "companyId": "b7b5023a-7009-4cbb-a16c-454e60898a2b",
+        "companyName": "Ilha Sul Componentes",
+        "supplierId": "17a17453-cb2e-4cff-a3f8-7124e53d9f5b",
+        "name": "Kit de Conectores IP67",
+        "sku": "PNC-KIT-067",
+        "brand": "Ponte Norte",
+        "category": "Conectores",
+        "unit": "BOX",
+        "description": "Caixa de conectores para montagem industrial, enviada pelo fornecedor ao estoque da Ilha Sul.",
+        "status": "ACTIVE",
+        "photoUrl": "conectores",
+        "createdAt": "2026-12-08T06:29:38.135Z",
+        "updatedAt": "2026-12-08T06:47:48.826Z"
+      },
+      {
+        "id": "8d60c37c-1ea8-40bf-a0a8-6b51c89e2e1f",
+        "companyId": "b7b5023a-7009-4cbb-a16c-454e60898a2b",
+        "companyName": "Ilha Sul Componentes",
+        "supplierId": "024c3b0c-6494-4e22-a03b-a41986e961c0",
+        "name": "Sensor de Temperatura PT100",
+        "sku": "VTI-SEN-100",
+        "brand": "Vale Térmico",
+        "category": "Sensores industriais",
+        "unit": "UNIT",
+        "description": "Sensor industrial entregue diretamente pelo fornecedor ao cliente final, com a Ilha Sul como responsável pelo registro.",
+        "status": "ACTIVE",
+        "photoUrl": "sensor",
+        "createdAt": "2026-12-08T06:29:38.135Z",
+        "updatedAt": "2026-12-08T06:49:09.012Z"
+      }
+    ],
+    "batches": [
+      {
+        "id": "1bb0e6b2-ee1d-4f78-aca7-4d792d7cbae5",
+        "companyId": "b7b5023a-7009-4cbb-a16c-454e60898a2b",
+        "companyName": "Ilha Sul Componentes",
+        "productId": "c004de23-5e8e-4ccd-a7cb-c109e1670bed",
+        "productName": "Cabo de Comando Industrial 5 m",
+        "productSku": "ISC-CAB-005",
+        "productUnit": "UNIT",
+        "supplierId": null,
+        "supplierName": null,
+        "supplierCity": null,
+        "supplierState": null,
+        "supplierCountry": null,
+        "batchCode": "FAB-ISC-261201",
+        "manufactureDate": "2026-12-01",
+        "expirationDate": null,
+        "initialQuantity": 120,
+        "currentQuantity": 120,
+        "status": "IN_STORAGE",
+        "createdAt": "2026-12-08T06:29:38.135Z",
+        "updatedAt": "2026-12-08T06:29:38.135Z"
+      },
+      {
+        "id": "44afca4c-39ca-4f22-8021-fcd8eafd04d4",
+        "companyId": "b7b5023a-7009-4cbb-a16c-454e60898a2b",
+        "companyName": "Ilha Sul Componentes",
+        "productId": "135bfe0a-3e5e-4fdf-ac2c-513b13544b83",
+        "productName": "Kit de Conectores IP67",
+        "productSku": "PNC-KIT-067",
+        "productUnit": "BOX",
+        "supplierId": "17a17453-cb2e-4cff-a3f8-7124e53d9f5b",
+        "supplierName": "Ponte Norte Conectores",
+        "supplierCity": "Biguaçu",
+        "supplierState": "SC",
+        "supplierCountry": "Brasil",
+        "batchCode": "FAB-PNC-261130",
+        "manufactureDate": "2026-11-30",
+        "expirationDate": null,
+        "initialQuantity": 80,
+        "currentQuantity": 80,
+        "status": "IN_STORAGE",
+        "createdAt": "2026-12-08T06:29:38.135Z",
+        "updatedAt": "2026-12-08T06:29:38.135Z"
+      },
+      {
+        "id": "025d4ad9-3194-497b-a2f9-f95c7819fe9f",
+        "companyId": "b7b5023a-7009-4cbb-a16c-454e60898a2b",
+        "companyName": "Ilha Sul Componentes",
+        "productId": "8d60c37c-1ea8-40bf-a0a8-6b51c89e2e1f",
+        "productName": "Sensor de Temperatura PT100",
+        "productSku": "VTI-SEN-100",
+        "productUnit": "UNIT",
+        "supplierId": "024c3b0c-6494-4e22-a03b-a41986e961c0",
+        "supplierName": "Vale Térmico Industrial",
+        "supplierCity": "Santo Amaro da Imperatriz",
+        "supplierState": "SC",
+        "supplierCountry": "Brasil",
+        "batchCode": "FAB-VTI-261202",
+        "manufactureDate": "2026-12-02",
+        "expirationDate": null,
+        "initialQuantity": 50,
+        "currentQuantity": 50,
+        "status": "IN_STORAGE",
+        "createdAt": "2026-12-08T06:29:38.135Z",
+        "updatedAt": "2026-12-08T06:29:38.135Z"
+      }
+    ],
+    "shipments": [
+      {
+        "id": "a08815b0-47ab-4fcf-b5e6-949093e2d60d",
+        "batchId": "1bb0e6b2-ee1d-4f78-aca7-4d792d7cbae5",
+        "code": "ENV-DEMO-SC-001",
+        "quantity": 40,
+        "assignedAt": "2026-12-03T11:00:00Z",
+        "stops": [
+          {
+            "id": "51014622-8cd9-48ff-b412-2277ce9795a2",
+            "name": "Fábrica Ilha Sul, Florianópolis",
+            "lat": -27.5969,
+            "lng": -48.5495,
+            "confirmedAt": "2026-12-03T12:00:00Z"
+          },
+          {
+            "id": "744d6e68-bdb0-41ca-b6fb-bb694192c3ae",
+            "name": "Centro de distribuição, São José",
+            "lat": -27.607,
+            "lng": -48.613,
+            "kind": "transfer",
+            "confirmedAt": "2026-12-03T13:00:00Z"
+          },
+          {
+            "id": "8b342cf8-8d37-40db-8b88-081582b2546a",
+            "name": "Cliente final, Palhoça",
+            "lat": -27.6457,
+            "lng": -48.6696,
+            "confirmedAt": "2026-12-03T14:00:00Z"
+          }
+        ],
+        "workflow": {
+          "pickedAt": "2026-12-03T11:15:00Z",
+          "packedAt": "2026-12-03T11:35:00Z",
+          "receivedAt": "2026-12-03T14:20:00Z"
+        },
+        "history": [
+          {
+            "at": "2026-12-03T11:00:00Z",
+            "label": "Lote de envio registrado"
+          },
+          {
+            "at": "2026-12-03T11:15:00Z",
+            "label": "Confirmar separação"
+          },
+          {
+            "at": "2026-12-03T11:35:00Z",
+            "label": "Confirmar embalagem"
+          },
+          {
+            "at": "2026-12-03T12:00:00Z",
+            "label": "Confirmar expedição · Fábrica Ilha Sul, Florianópolis"
+          },
+          {
+            "at": "2026-12-03T13:00:00Z",
+            "label": "Registrar transferência · Centro de distribuição, São José"
+          },
+          {
+            "at": "2026-12-03T14:00:00Z",
+            "label": "Confirmar chegada ao destino · Cliente final, Palhoça"
+          },
+          {
+            "at": "2026-12-03T14:20:00Z",
+            "label": "Confirmar recebimento — 40 unidades conferidas e recebidas sem divergência."
+          }
+        ]
+      },
+      {
+        "id": "f8c94507-1523-433f-92f3-8989f471a5e7",
+        "batchId": "44afca4c-39ca-4f22-8021-fcd8eafd04d4",
+        "code": "ENV-DEMO-SC-002",
+        "quantity": 24,
+        "assignedAt": "2026-12-07T11:00:00Z",
+        "stops": [
+          {
+            "id": "3b888ce8-715e-44e0-a059-7cbe7bb549dc",
+            "name": "Fornecedor Ponte Norte, Biguaçu",
+            "lat": -27.496,
+            "lng": -48.655,
+            "confirmedAt": "2026-12-07T12:15:00Z"
+          },
+          {
+            "id": "68ef0969-f236-4888-9545-123d442631f0",
+            "name": "Ponto de transferência, São José",
+            "lat": -27.607,
+            "lng": -48.613,
+            "kind": "transfer",
+            "confirmedAt": "2026-12-07T13:00:00Z"
+          },
+          {
+            "id": "7a1ae8dd-31f9-4b86-892c-19fcecd9db14",
+            "name": "Estoque Ilha Sul, Florianópolis",
+            "lat": -27.5969,
+            "lng": -48.5495
+          }
+        ],
+        "workflow": {
+          "pickedAt": "2026-12-07T11:20:00Z",
+          "packedAt": "2026-12-07T11:45:00Z"
+        },
+        "history": [
+          {
+            "at": "2026-12-07T11:00:00Z",
+            "label": "Lote de envio registrado"
+          },
+          {
+            "at": "2026-12-07T11:20:00Z",
+            "label": "Confirmar separação"
+          },
+          {
+            "at": "2026-12-07T11:45:00Z",
+            "label": "Confirmar embalagem"
+          },
+          {
+            "at": "2026-12-07T12:15:00Z",
+            "label": "Confirmar expedição · Fornecedor Ponte Norte, Biguaçu"
+          },
+          {
+            "at": "2026-12-07T13:00:00Z",
+            "label": "Registrar transferência · Ponto de transferência, São José — Volumes conferidos no ponto de transferência e encaminhados para a Ilha Sul."
+          }
+        ]
+      },
+      {
+        "id": "c1b27d85-8fac-4f0e-ae26-b4fdaeabb95e",
+        "batchId": "025d4ad9-3194-497b-a2f9-f95c7819fe9f",
+        "code": "ENV-DEMO-SC-003",
+        "quantity": 15,
+        "assignedAt": "2026-12-07T17:00:00Z",
+        "stops": [
+          {
+            "id": "f9bf9e2a-59d5-4669-ae7e-19cf73d13703",
+            "name": "Fornecedor Vale Térmico, Santo Amaro da Imperatriz",
+            "lat": -27.686,
+            "lng": -48.781
+          },
+          {
+            "id": "18cb7ceb-66dc-40c1-8a70-0b9405f289aa",
+            "name": "Cliente final, Águas Mornas",
+            "lat": -27.694,
+            "lng": -48.825
+          }
+        ],
+        "workflow": {},
+        "history": [
+          {
+            "at": "2026-12-07T17:00:00Z",
+            "label": "Lote de envio registrado"
+          }
+        ]
+      }
+    ],
+    "movements": [],
+    "incidents": [],
+    "featuredBatchId": "1bb0e6b2-ee1d-4f78-aca7-4d792d7cbae5"
+  }
+}

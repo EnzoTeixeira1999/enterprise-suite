@@ -1,4 +1,5 @@
 import { seedOperations } from "./operationsDemo";
+import { publishedDemoSeed } from "./publishedDemoSeed";
 import { apiBaseUrl as base } from "./apiBase";
 import {
   emptyWorkspace, getWorkspace, requestDemoWorkspace, saveWorkspace, seedDemoWorkspace, type Workspace,
@@ -9,6 +10,8 @@ const publicEndpoint = "/api/public/portfolio-demo";
 export type Snapshot = { revision: number; workspace: Workspace | null };
 
 let publicSnapshot: Promise<Snapshot> | undefined;
+let publicRequest: Promise<Snapshot> | undefined;
+let recentPublication: { snapshot: Snapshot; receivedAt: number } | undefined;
 let editorToken = "";
 let mutations = Promise.resolve();
 
@@ -23,15 +26,37 @@ function readSnapshot(path: string, token?: string, signal = AbortSignal.timeout
   });
 }
 
-export async function readPublishedShipment(id: string, signal: AbortSignal) {
-  const { workspace } = await readSnapshot(publicEndpoint, undefined, AbortSignal.any([signal, AbortSignal.timeout(22_000)]));
+function readPublishedSnapshot() {
+  if (publicRequest) return publicRequest;
+  const request = readSnapshot(publicEndpoint, undefined, AbortSignal.timeout(60_000)).then((snapshot) => {
+    if (publicRequest === request) recentPublication = { snapshot, receivedAt: Date.now() };
+    return snapshot;
+  }).finally(() => {
+    if (publicRequest === request) publicRequest = undefined;
+  });
+  publicRequest = request;
+  return request;
+}
+
+function findPublishedShipment(workspace: Workspace | null, id: string) {
   if (!workspace) return null;
-  const shipment = workspace.shipments?.find((row) => row.id === id);
+  const shipment = workspace.shipments?.find((row) => row.id === id && !row.archivedAt);
   return shipment ? { workspace, shipment } : null;
 }
 
+export function getDemoShipment(id: string) {
+  return findPublishedShipment(publishedDemoSeed.workspace, id);
+}
+
+export async function readPublishedShipment(id: string) {
+  const latest = recentPublication;
+  const { workspace } = latest && !publicRequest && Date.now() - latest.receivedAt < 5_000
+    ? latest.snapshot : await readPublishedSnapshot();
+  return findPublishedShipment(workspace, id);
+}
+
 function readPublic() {
-  return publicSnapshot ??= readSnapshot(publicEndpoint).catch(() => {
+  return publicSnapshot ??= readPublishedSnapshot().catch(() => {
     publicSnapshot = undefined;
     return { revision: 0, workspace: null };
   });
@@ -78,6 +103,8 @@ async function saveSnapshot(snapshot: Snapshot, token: string) {
     return Response.json({ message: detail?.message || detail?.detail || "Não foi possível salvar a demonstração hospedada." }, { status: response.status });
   }
   publicSnapshot = undefined;
+  publicRequest = undefined;
+  recentPublication = undefined;
   return null;
 }
 
@@ -124,7 +151,7 @@ export async function loadOperations(admin: boolean): Promise<Snapshot & { works
   if (!admin && window.location.protocol === "file:") {
     return { revision: -1, workspace: seedOperations() };
   }
-  const snapshot = await readSnapshot(admin ? endpoint : publicEndpoint, admin ? editorToken : undefined);
+  const snapshot = admin ? await readSnapshot(endpoint, editorToken) : await readPublishedSnapshot();
   return { ...snapshot, workspace: snapshot.workspace ?? emptyWorkspace() };
 }
 

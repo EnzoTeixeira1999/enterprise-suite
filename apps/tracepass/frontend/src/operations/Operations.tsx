@@ -9,6 +9,7 @@ import MovementsHub from "./movements/MovementsHub";
 import MovementDetails from "./movements/MovementDetails";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadOperations, publishOperations } from "../services/portfolioDemo";
+import { publishedDemoSeed } from "../services/publishedDemoSeed";
 import { guidedShipmentId, seedOperations } from "../services/operationsDemo";
 import { demoWorkspacePath, requestDemoWorkspace, type Workspace } from "../services/demoWorkspace";
 import { activeRows, valueOf, visibleShipments, type CatalogRow, type Shipment } from "./model";
@@ -35,7 +36,11 @@ type Snapshot = Awaited<ReturnType<typeof loadOperations>>;
 export default function Operations({ admin, guided = false, onExit, onClassic }: {
   admin: boolean; guided?: boolean; onExit: () => void; onClassic?: () => void;
 }) {
-  const [snapshot, setSnapshot] = useState<Snapshot | undefined>(() => guided ? { workspace: seedOperations(true), revision: -1 } : undefined);
+  const [snapshot, setSnapshot] = useState<Snapshot | undefined>(() => {
+    if (guided) return { workspace: seedOperations(true), revision: -1 };
+    if (!admin && window.location.protocol !== "file:") return publishedDemoSeed;
+    return undefined;
+  });
   const [view, setView] = useState<View>("hub");
   const [profile, setProfile] = useState<Profile>();
   const [partyTab, setPartyTab] = useState<Profile["collection"]>("companies");
@@ -56,8 +61,9 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
   const notify = useNotify();
   const localEdits = useRef(false);
   const pending = useRef(false);
-  const latest = useRef<number | undefined>(undefined);
+  const latest = useRef(snapshot?.revision);
   const loadSequence = useRef(0);
+  const refreshing = useRef(false);
 
   const refresh = useCallback(async (reset = false) => {
     if (guided) {
@@ -67,6 +73,8 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
       notify(t("Demonstração reiniciada."), "success");
       return;
     }
+    if (refreshing.current && !reset) return;
+    refreshing.current = true;
     const seq = ++loadSequence.current;
     try {
       const next = await loadOperations(admin);
@@ -79,7 +87,7 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
         return;
       }
       if (!reset && (next.revision === latest.current || (next.revision < 0 && latest.current !== undefined))) return;
-      if (latest.current === undefined) {
+      if (latest.current === undefined || (!admin && latest.current === publishedDemoSeed.revision)) {
         setLoadFailed(false);
         firstLoadWarning.current = false;
         if (!visibleShipments(next.workspace).length) setView(activeRows(next.workspace.companies).length ? "products" : "companies");
@@ -99,6 +107,8 @@ export default function Operations({ admin, guided = false, onExit, onClassic }:
         firstLoadWarning.current = true;
         notify(err instanceof Error ? err.message : t("Falha ao carregar os dados."), "error");
       }
+    } finally {
+      if (seq === loadSequence.current) refreshing.current = false;
     }
   }, [admin, guided, notify]);
 
