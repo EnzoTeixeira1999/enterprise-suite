@@ -2,6 +2,7 @@ import { t } from "../i18n";
 import TracePassMark from "../components/TracePassMark";
 import { useState, type ReactNode } from "react";
 import type { Workspace } from "../services/demoWorkspace";
+import { isPublishedDemoPhoto } from "../services/publishedDemoSeed";
 import { statusOf, titleOf, valueOf, type CatalogRow, type Shipment } from "./model";
 
 export type Profile = { collection: "companies" | "suppliers"; id: string };
@@ -10,8 +11,9 @@ export function Photo({ row, className = "" }: { row?: CatalogRow; className?: s
   const url = valueOf(row?.photoUrl);
   const title = titleOf(row);
   const [failedUrl, setFailedUrl] = useState("");
+  const validPhoto = isPublishedDemoPhoto(url) || /^https:\/\//i.test(url) || /^data:image\/jpeg;base64,[a-z0-9+/]+=*$/i.test(url);
   return <div className={"ops-photo " + className}>
-    {(/^https:\/\//i.test(url) || /^data:image\/jpeg;base64,[a-z0-9+/]+=*$/i.test(url)) && url !== failedUrl
+    {validPhoto && url !== failedUrl
       ? <img src={url} alt={title ? t("Foto de ") + title : t("Foto selecionada")} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedUrl(url)} />
       : title ? <span aria-hidden="true">{title.slice(0, 2).toUpperCase()}</span> : <TracePassMark />}
   </div>;

@@ -12,6 +12,12 @@ const photos: Record<string, string> = {
   cabo, conectores, sensor,
 };
 
+const bundledPhotos = new Set(Object.values(photos));
+
+export function isPublishedDemoPhoto(url: string) {
+  return bundledPhotos.has(url);
+}
+
 function withPhotos(rows: Array<Workspace["products"][number] & { photoUrl: string }>) {
   return rows.map((row) => ({ ...row, photoUrl: photos[row.photoUrl] }));
 }
